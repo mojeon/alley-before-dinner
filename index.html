@@ -1,0 +1,6815 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>The Alley Before Dinner — 저녁 먹기 전 골목</title>
+
+
+
+<style>
+
+* { box-sizing:border-box; }
+
+
+
+:root {
+
+  --paper:#f3e9cf;
+
+  --ink:#392f26;
+
+  --red:#983f31;
+
+  --muted:#79694f;
+
+}
+
+
+
+html,body {
+
+  margin:0;
+
+  height:100%;
+
+  overflow:hidden;
+
+  background:#292620;
+
+  color:var(--paper);
+
+  font-family:Georgia,"Malgun Gothic","Apple SD Gothic Neo",serif;
+
+}
+
+
+
+canvas { display:block; }
+
+
+
+#world {
+
+  position:fixed;
+
+  inset:0;
+
+}
+
+
+
+#grain {
+
+  position:fixed;
+
+  inset:0;
+
+  pointer-events:none;
+
+  opacity:.045;
+
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+
+}
+
+
+
+#shade {
+
+  position:fixed;
+
+  inset:0;
+
+  pointer-events:none;
+
+  background:radial-gradient(ellipse at center,transparent 48%,#21170e38 100%);
+
+}
+
+
+
+.overlay {
+
+  position:fixed;
+
+  inset:0;
+
+  display:flex;
+
+  align-items:center;
+
+  justify-content:center;
+
+  background:#231c165c;
+
+  z-index:10;
+
+}
+
+
+
+.hidden { display:none!important; }
+
+
+
+.paper {
+
+  position:relative;
+
+  width:min(520px,90vw);
+
+  max-height:90vh;
+
+  overflow:auto;
+
+  padding:38px 42px;
+
+  color:var(--ink);
+
+  background:
+
+    repeating-linear-gradient(0deg,#70532809 0px,#70532809 1px,
+
+      transparent 1px,transparent 4px),
+
+    var(--paper);
+
+  box-shadow:0 15px 55px #170f0a66;
+
+  border:1px solid #caba99;
+
+}
+
+
+
+.paper:before {
+
+  content:"";
+
+  position:absolute;
+
+  inset:9px;
+
+  border:1px solid #a8946c66;
+
+  pointer-events:none;
+
+}
+
+
+
+h1 {
+
+  font-weight:normal;
+
+  font-size:clamp(31px,5vw,47px);
+
+  line-height:1.06;
+
+  margin:14px 0;
+
+  letter-spacing:-1.5px;
+
+}
+
+
+
+h2 {
+
+  font-weight:normal;
+
+  font-size:30px;
+
+  margin:10px 0 18px;
+
+}
+
+
+
+p { line-height:1.65; }
+
+
+
+.korean {
+
+  color:var(--red);
+
+  font-size:20px;
+
+  letter-spacing:2px;
+
+}
+
+
+
+.eyebrow {
+
+  color:var(--muted);
+
+  font-size:11px;
+
+  font-family:monospace;
+
+  letter-spacing:2px;
+
+  text-transform:uppercase;
+
+}
+
+
+
+.rule {
+
+  height:1px;
+
+  margin:22px 0;
+
+  background:#a8946c88;
+
+}
+
+
+
+button {
+
+  background:transparent;
+
+  color:var(--ink);
+
+  border:1px solid #8e7958;
+
+  padding:11px 18px;
+
+  cursor:pointer;
+
+  font:inherit;
+
+  margin:5px 5px 5px 0;
+
+}
+
+
+
+button:hover {
+
+  background:#e4d4b5;
+
+}
+
+
+
+button.primary {
+
+  background:#853f32;
+
+  border-color:#853f32;
+
+  color:#fff4df;
+
+}
+
+
+
+button.primary:hover {
+
+  background:#a04d3c;
+
+}
+
+
+
+.small {
+
+  font-size:13px;
+
+  color:var(--muted);
+
+  line-height:1.65;
+
+}
+
+
+
+#hud {
+
+  position:fixed;
+
+  inset:0;
+
+  z-index:4;
+
+  pointer-events:none;
+
+  text-shadow:0 1px 4px #1c170f;
+
+}
+
+
+
+#cross {
+
+  position:absolute;
+
+  left:50%;
+
+  top:50%;
+
+  width:4px;
+
+  height:4px;
+
+  margin:-2px;
+
+  background:#fff5d9db;
+
+  border-radius:50%;
+
+  box-shadow:0 0 3px #201b12;
+
+}
+
+
+
+#location {
+
+  position:absolute;
+
+  left:30px;
+
+  top:26px;
+
+  font-size:17px;
+
+}
+
+
+
+#location small {
+
+  display:block;
+
+  margin-top:5px;
+
+  font:11px monospace;
+
+  letter-spacing:1px;
+
+  opacity:.8;
+
+}
+
+
+
+#controls {
+
+  position:absolute;
+
+  right:28px;
+
+  bottom:24px;
+
+  font:12px monospace;
+
+  opacity:.82;
+
+}
+
+
+
+#prompt {
+
+  position:absolute;
+
+  left:50%;
+
+  bottom:13%;
+
+  transform:translateX(-50%);
+
+  white-space:nowrap;
+
+  font-size:17px;
+
+  background:#261d16a8;
+
+  padding:11px 19px;
+
+  border-bottom:1px solid #e6cda7;
+
+}
+
+
+
+.key {
+
+  display:inline-block;
+
+  margin-right:9px;
+
+  padding:2px 6px;
+
+  border:1px solid #e2d0ab;
+
+  font:13px monospace;
+
+}
+
+
+
+#toast {
+
+  position:absolute;
+
+  left:50%;
+
+  top:13%;
+
+  transform:translateX(-50%);
+
+  text-align:center;
+
+  font-size:16px;
+
+  line-height:1.6;
+
+  max-width:70vw;
+
+  transition:opacity .4s;
+
+}
+
+
+
+#direction {
+
+  position:absolute;
+
+  top:23px;
+
+  right:29px;
+
+  font-size:13px;
+
+  color:#fff1cc;
+
+  text-align:center;
+
+}
+
+
+
+#arrow {
+
+  display:block;
+
+  font-size:28px;
+
+  line-height:33px;
+
+}
+
+
+
+.entry {
+
+  padding:13px 0;
+
+  border-bottom:1px dashed #ac9876;
+
+  line-height:1.55;
+
+}
+
+
+
+.entry.current {
+
+  color:var(--red);
+
+}
+
+
+
+#dialogue .paper { width:min(540px,90vw); }
+
+
+
+#dialogueText {
+
+  font-size:19px;
+
+  line-height:1.7;
+
+}
+
+
+
+#itemDrawing {
+
+  width:100%;
+
+  height:128px;
+
+  margin-bottom:14px;
+
+  display:block;
+
+  background:#e8dbbd;
+
+  border:1px solid #c5b28d;
+
+}
+
+
+
+#ending .paper { width:min(600px,92vw); }
+
+
+
+#stamp {
+
+  display:inline-block;
+
+  color:#a34334;
+
+  border:2px solid #a34334;
+
+  padding:8px 12px;
+
+  transform:rotate(-5deg);
+
+  font-size:17px;
+
+  margin:10px 0;
+
+}
+
+
+
+#error {
+
+  position:fixed;
+
+  inset:0;
+
+  background:#332c24;
+
+  color:#f4e8cf;
+
+  padding:10vw;
+
+  z-index:100;
+
+}
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<div id="world"></div>
+
+<div id="grain"></div>
+
+<div id="shade"></div>
+
+
+
+<div id="hud" class="hidden">
+
+  <div id="cross"></div>
+
+  <div id="location"></div>
+
+  <div id="controls">J Journal · H Hint · M Direction · Esc Pause</div>
+
+  <div id="prompt" class="hidden"></div>
+
+  <div id="toast"></div>
+
+  <div id="direction" class="hidden">
+
+    <span id="arrow">↑</span>
+
+    <span id="distance"></span>
+
+  </div>
+
+</div>
+
+
+
+<div id="opening" class="overlay">
+
+  <div class="paper">
+
+    <div class="eyebrow">Ssangmun-dong · Seoul · October 1988</div>
+
+    <h1>The Alley<br>Before Dinner</h1>
+
+    <div class="korean">저녁 먹기 전 골목</div>
+
+    <div class="rule"></div>
+
+    <p>
+
+      Tomorrow, Mrs. Han at the corner shop turns sixty.
+
+      Everyone has been quietly preparing a little surprise.
+
+    </p>
+
+    <p>
+
+      Unfortunately, Mi-young has misplaced the bundle of
+
+      keepsakes. Again.
+
+    </p>
+
+    <p>
+
+      Her friends have left a trail of clues.
+
+      Start in her room, before the neighbors call everyone
+
+      in for dinner.
+
+    </p>
+
+    <div class="rule"></div>
+
+    <div class="small">
+
+      <b>W A S D</b> Walk &nbsp;·&nbsp; <b>Mouse</b> Look<br>
+
+      <b>E</b> Examine or talk &nbsp;·&nbsp; <b>J</b> Journal<br>
+
+      <b>H</b> Hint &nbsp;·&nbsp; <b>M</b> Direction marker<br>
+
+      <b>Esc</b> Pause
+
+    </div>
+
+    <br>
+
+    <button class="primary" id="begin">Enter the neighborhood</button>
+
+    <p class="small">Headphones recommended. Click the game to capture the mouse.</p>
+
+  </div>
+
+</div>
+
+
+
+<div id="pause" class="overlay hidden">
+
+  <div class="paper">
+
+    <div class="eyebrow">A moment on the doorstep</div>
+
+    <h2>Paused</h2>
+
+    <p id="pauseObjective"></p>
+
+    <button class="primary" id="resume">Continue</button>
+
+    <button id="pauseJournal">Open journal</button>
+
+    <button id="audioToggle">Sound: on</button>
+
+    <button class="restart">Restart</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="journal" class="overlay hidden">
+
+  <div class="paper">
+
+    <div class="eyebrow">October 1988 · Personal notebook</div>
+
+    <h2>Things to remember</h2>
+
+    <div id="entries"></div>
+
+    <p id="inventory"></p>
+
+    <p id="hintText" class="small"></p>
+
+    <button id="hintButton">A little hint</button>
+
+    <button id="markerButton">Direction: off</button>
+
+    <button class="primary" id="closeJournal">Return</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="dialogue" class="overlay hidden">
+
+  <div class="paper">
+
+    <div class="eyebrow" id="dialogueType"></div>
+
+    <h2 id="speaker"></h2>
+
+    <canvas id="itemDrawing" width="800" height="256" class="hidden"></canvas>
+
+    <div id="dialogueText"></div>
+
+    <p id="dialogueNote" class="small"></p>
+
+    <button class="primary" id="closeDialogue">Continue · E</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="ending" class="overlay hidden">
+
+  <div class="paper">
+
+    <div class="eyebrow">Ssangmun-dong · That evening</div>
+
+    <h2>Everyone came downstairs.</h2>
+
+    <div class="korean">다 같이 먹자!</div>
+
+    <p>
+
+      The folding table was too small, as always.
+
+      Someone brought another stool. Someone else brought
+
+      a pot of noodles nobody had asked for.
+
+    </p>
+
+    <p>
+
+      Mrs. Han untied the blue cloth. Inside were photographs,
+
+      an old shop receipt, five handwritten letters, and a
+
+      cassette of familiar neighborhood voices.
+
+    </p>
+
+    <p>
+
+      “You children,” she said, carefully folding the wrapping.
+
+      “Who told you I was getting old?”
+
+    </p>
+
+    <p>
+
+      She kept every letter.
+
+    </p>
+
+    <div id="stamp">1988 · 우리 골목</div>
+
+    <p id="endingStats" class="small"></p>
+
+    <button class="primary" id="explore">Stay a little longer</button>
+
+    <button class="restart">Play again</button>
+
+  </div>
+
+</div>
+
+
+
+<div id="error" class="hidden">
+
+  <h2>The neighborhood could not load.</h2>
+
+  <p>
+
+    Please check your internet connection, enable WebGL,
+
+    and open this game through a local web server.
+
+  </p>
+
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+
+
+<script>
+
+if (!window.THREE) {
+
+  document.getElementById("error").classList.remove("hidden");
+
+  throw new Error("Three.js failed to load.");
+
+}
+
+
+
+const $ = id => document.getElementById(id);
+
+const PI = Math.PI;
+
+const V = THREE.Vector3;
+
+const clamp = THREE.MathUtils.clamp;
+
+const lerp = THREE.MathUtils.lerp;
+
+
+
+// ----------------------------------------------------------
+
+// 1. RENDERER AND SCENE
+
+// ----------------------------------------------------------
+
+
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+
+  69, innerWidth / innerHeight, .035, 100
+
+);
+
+
+
+const renderer = new THREE.WebGLRenderer({
+
+  antialias:true,
+
+  powerPreference:"high-performance"
+
+});
+
+
+
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.04;
+
+
+
+$("world").appendChild(renderer.domElement);
+
+
+
+scene.background = new THREE.Color(0xc3c8c7);
+
+scene.fog = new THREE.FogExp2(0xc3c8c7,.014);
+
+
+
+const hemi = new THREE.HemisphereLight(0xffefd6,0x908479,1.75);
+
+scene.add(hemi);
+
+
+
+const sun = new THREE.DirectionalLight(0xffd7a0,2.4);
+
+sun.position.set(-13,19,9);
+
+sun.castShadow = true;
+
+sun.shadow.mapSize.set(2048,2048);
+
+Object.assign(sun.shadow.camera,{
+
+  left:-26,right:26,top:26,bottom:-26,near:.1,far:75
+
+});
+
+sun.shadow.bias = -.00023;
+
+sun.shadow.normalBias = .025;
+
+scene.add(sun);
+
+
+
+const staticWorld = new THREE.Group();
+
+scene.add(staticWorld);
+
+
+
+const clock = new THREE.Clock();
+
+const lights = [];
+
+const animatedFans = [];
+
+const actors = [];
+
+const interactables = [];
+
+const homes = [];
+
+const solidAreas = [];
+
+
+
+let seed = 19881016;
+
+
+
+function random() {
+
+  seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+
+  return seed/4294967296;
+
+}
+
+
+
+function range(a,b) {
+
+  return a+(b-a)*random();
+
+}
+
+
+
+function pick(a) {
+
+  return a[Math.floor(random()*a.length)];
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 2. PROCEDURAL MATERIALS AND CONSTRUCTION HELPERS
+
+// ----------------------------------------------------------
+
+
+
+const materialCache = new Map();
+
+const geometryCache = new Map();
+
+
+
+function mat(c,rough=.86) {
+
+  const key = String(c)+"_"+rough;
+
+
+
+  if(!materialCache.has(key)) {
+
+    materialCache.set(key,new THREE.MeshStandardMaterial({
+
+      color:c,roughness:rough,metalness:.015
+
+    }));
+
+  }
+
+
+
+  return materialCache.get(key);
+
+}
+
+
+
+function material(c) {
+
+  return c && c.isMaterial ? c : mat(c);
+
+}
+
+
+
+function canvasTexture(w,h,draw) {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width=w;
+
+  canvas.height=h;
+
+  draw(canvas.getContext("2d"),w,h);
+
+
+
+  const tex = new THREE.CanvasTexture(canvas);
+
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  tex.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+
+
+
+  return tex;
+
+}
+
+
+
+function surface(kind,base,repeatX=1,repeatY=1) {
+
+  const key = [kind,base,repeatX,repeatY].join("/");
+
+
+
+  if(materialCache.has(key)) return materialCache.get(key);
+
+
+
+  const tex=canvasTexture(512,512,(ctx,w,h)=>{
+
+    ctx.fillStyle=base;
+
+    ctx.fillRect(0,0,w,h);
+
+
+
+    if(kind==="brick") {
+
+      ctx.fillStyle="#9c9181";
+
+      ctx.fillRect(0,0,w,h);
+
+
+
+      for(let row=0;row<12;row++) {
+
+        for(let col=-1;col<6;col++) {
+
+          const x=col*102.4+(row%2)*51.2;
+
+          const y=row*42.67;
+
+          ctx.fillStyle=base;
+
+          ctx.fillRect(x+2,y+2,98,39);
+
+          ctx.fillStyle=`rgba(45,24,15,${range(.01,.18)})`;
+
+          ctx.fillRect(x+2,y+2,98,39);
+
+          ctx.fillStyle="#f4d3ae22";
+
+          ctx.fillRect(x+3,y+3,96,2);
+
+        }
+
+      }
+
+    }
+
+
+
+    if(kind==="wood") {
+
+      for(let i=0;i<14;i++) {
+
+        const y=i*37;
+
+        ctx.fillStyle="#49341f40";
+
+        ctx.fillRect(0,y,512,2);
+
+        ctx.fillStyle=`rgba(255,215,163,${range(.02,.12)})`;
+
+        ctx.fillRect(0,y+2,512,35);
+
+
+
+        for(let n=0;n<11;n++) {
+
+          ctx.fillStyle="#38231113";
+
+          ctx.fillRect(range(0,500),y+range(3,34),range(20,120),1);
+
+        }
+
+      }
+
+    }
+
+
+
+    if(kind==="wallpaper") {
+
+      for(let y=0;y<512;y+=36) {
+
+        for(let x=0;x<512;x+=36) {
+
+          ctx.fillStyle="#92785424";
+
+
+
+          for(let n=0;n<4;n++) {
+
+            ctx.beginPath();
+
+            ctx.arc(
+
+              x+Math.cos(n*PI/2)*4,
+
+              y+Math.sin(n*PI/2)*4,
+
+              2.4,0,2*PI
+
+            );
+
+            ctx.fill();
+
+          }
+
+        }
+
+      }
+
+    }
+
+
+
+    for(let i=0;i<22000;i++) {
+
+      ctx.fillStyle=random()<.5
+
+        ? `rgba(35,24,18,${range(.01,.10)})`
+
+        : `rgba(255,246,218,${range(.01,.09)})`;
+
+
+
+      ctx.fillRect(range(0,w),range(0,h),range(.5,2.8),range(.5,2.8));
+
+    }
+
+  });
+
+
+
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+
+  tex.repeat.set(repeatX,repeatY);
+
+
+
+  const m=new THREE.MeshStandardMaterial({
+
+    map:tex,roughness:.93
+
+  });
+
+
+
+  materialCache.set(key,m);
+
+  return m;
+
+}
+
+
+
+const asphalt=surface("concrete","#918980",4,18);
+
+const concrete=surface("concrete","#b8b09f",2,2);
+
+const brick=surface("brick","#a95f46",2.8,1.65);
+
+const darkBrick=surface("brick","#8a5140",2.8,1.65);
+
+const floorWood=surface("wood","#b48a57",1.3,1.1);
+
+const shopWood=surface("wood","#9b7448",1.2,1.4);
+
+
+
+function geo(key,create) {
+
+  if(!geometryCache.has(key)) geometryCache.set(key,create());
+
+  return geometryCache.get(key);
+
+}
+
+
+
+const unitCube=geo("cube",()=>new THREE.BoxGeometry(1,1,1));
+
+const unitSphere=geo("sphere",()=>new THREE.SphereGeometry(1,14,10));
+
+
+
+function mesh(parent,g,m,x,y,z) {
+
+  const o=new THREE.Mesh(g,material(m));
+
+  o.position.set(x,y,z);
+
+  o.castShadow=true;
+
+  o.receiveShadow=true;
+
+  parent.add(o);
+
+  return o;
+
+}
+
+
+
+function box(parent,x,y,z,w,h,d,c) {
+
+  const o=mesh(parent,unitCube,c,x,y,z);
+
+  o.scale.set(w,h,d);
+
+  return o;
+
+}
+
+
+
+function ball(parent,x,y,z,rx,ry,rz,c) {
+
+  const o=mesh(parent,unitSphere,c,x,y,z);
+
+  o.scale.set(rx,ry,rz);
+
+  return o;
+
+}
+
+
+
+function cyl(parent,x,y,z,rt,rb,h,c,n=14) {
+
+  const key=`cyl-${rt}-${rb}-${h}-${n}`;
+
+  const g=geo(key,()=>new THREE.CylinderGeometry(rt,rb,h,n));
+
+  return mesh(parent,g,c,x,y,z);
+
+}
+
+
+
+function group(parent,x=0,y=0,z=0) {
+
+  const g=new THREE.Group();
+
+  g.position.set(x,y,z);
+
+  parent.add(g);
+
+  return g;
+
+}
+
+
+
+function rod(parent,a,b,r,c) {
+
+  const start=new V(...a);
+
+  const end=new V(...b);
+
+  const delta=end.clone().sub(start);
+
+  const length=delta.length();
+
+
+
+  const o=cyl(parent,
+
+    (a[0]+b[0])/2,
+
+    (a[1]+b[1])/2,
+
+    (a[2]+b[2])/2,
+
+    r,r,length,c,8
+
+  );
+
+
+
+  o.quaternion.setFromUnitVectors(
+
+    new V(0,1,0),delta.normalize()
+
+  );
+
+
+
+  return o;
+
+}
+
+
+
+function sign(parent,text,x,y,z,w,h,bg="#f2e5c4",fg="#392c23",rot=0) {
+
+  const lines=Array.isArray(text)?text:[text];
+
+
+
+  const tex=canvasTexture(768,Math.max(96,Math.round(768*h/w)),(ctx,cw,ch)=>{
+
+    ctx.fillStyle=bg;
+
+    ctx.fillRect(0,0,cw,ch);
+
+    ctx.strokeStyle=fg;
+
+    ctx.globalAlpha=.5;
+
+    ctx.lineWidth=5;
+
+    ctx.strokeRect(9,9,cw-18,ch-18);
+
+    ctx.globalAlpha=1;
+
+
+
+    ctx.fillStyle=fg;
+
+    ctx.textAlign="center";
+
+    ctx.textBaseline="middle";
+
+
+
+    const maxLength=Math.max(...lines.map(t=>t.length));
+
+
+
+    const size=Math.min(
+
+      ch/(lines.length+ .4),
+
+      cw/(maxLength*.95+1)
+
+    );
+
+
+
+    ctx.font=`bold ${size}px "Malgun Gothic","Noto Sans KR",sans-serif`;
+
+
+
+    lines.forEach((line,i)=>{
+
+      ctx.fillText(line,cw/2,ch*(i+.5)/lines.length,cw-35);
+
+    });
+
+  });
+
+
+
+  const m=new THREE.MeshBasicMaterial({
+
+    map:tex,side:THREE.DoubleSide
+
+  });
+
+
+
+  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);
+
+  o.position.set(x,y,z);
+
+  o.rotation.y=rot;
+
+  parent.add(o);
+
+  return o;
+
+}
+
+
+
+function overheadWire(a,b,sag=.38) {
+
+  const start=new V(...a);
+
+  const end=new V(...b);
+
+  const middle=start.clone().lerp(end,.5);
+
+  middle.y-=sag;
+
+
+
+  const curve=new THREE.QuadraticBezierCurve3(start,middle,end);
+
+  const wire=new THREE.Mesh(
+
+    new THREE.TubeGeometry(curve,18,.013,5,false),
+
+    mat(0x302e2a)
+
+  );
+
+
+
+  staticWorld.add(wire);
+
+}
+
+
+
+function block(x,z,w,d) {
+
+  solidAreas.push({
+
+    minX:x-w/2,maxX:x+w/2,
+
+    minZ:z-d/2,maxZ:z+d/2
+
+  });
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 3. ALLEY AND NEIGHBORHOOD
+
+// ----------------------------------------------------------
+
+
+
+box(staticWorld,0,-.14,0,5.5,.28,43,asphalt);
+
+
+
+for(const side of [-1,1]) {
+
+  box(staticWorld,side*2.52,.005,0,.32,.055,41,concrete);
+
+
+
+  for(let z=-19;z<=19;z+=2.3) {
+
+    box(staticWorld,side*2.23,.013,z,.18,.017,2.15,0x716e66);
+
+    box(staticWorld,side*2.23,.022,z,.14,.012,2.04,0x595a53);
+
+  }
+
+
+
+  for(let z=-17;z<20;z+=6) {
+
+    box(staticWorld,side*2.20,.033,z,.38,.022,.65,0x54534d);
+
+    for(let i=-3;i<=3;i++) {
+
+      box(staticWorld,side*2.20,.05,z+i*.075,.32,.012,.029,0x292b29);
+
+    }
+
+  }
+
+}
+
+
+
+for(let i=0;i<44;i++) {
+
+  const x=range(-2.1,2.1);
+
+  const z=range(-19.5,19);
+
+  const o=box(staticWorld,x,.003,z,range(.04,.28),.003,range(.06,.36),
+
+    pick([0x888079,0x9d9284,0x887e74]));
+
+  o.rotation.y=range(0,PI);
+
+}
+
+
+
+for(let i=0;i<14;i++) {
+
+  const x=range(-1.9,1.9);
+
+  const z=range(-18,18);
+
+
+
+  rod(staticWorld,[x,.009,z],
+
+    [x+range(-.48,.48),.009,z+range(.14,.6)],.007,0x6d675e);
+
+}
+
+
+
+// Utility poles, transformers and overhead lines.
+
+for(const z of [-17,-5,7,18]) {
+
+  const x=z===7?-2.03:2.03;
+
+
+
+  cyl(staticWorld,x,3.13,z,.086,.15,6.26,0x858179,12);
+
+  box(staticWorld,x,5.79,z,1.12,.105,.12,0x4b4339);
+
+
+
+  for(const off of [-.45,0,.45]) {
+
+    cyl(staticWorld,x+off,5.96,z,.052,.052,.23,0x625e54,8);
+
+  }
+
+
+
+  box(staticWorld,x,3.75,z,.35,.51,.27,0x777970);
+
+  block(x,z,.33,.33);
+
+
+
+  for(let i=0;i<3;i++) {
+
+    overheadWire(
+
+      [x+(i-1)*.39,5.97,z],
+
+      [x>0?-2.65:2.65,3.8+i*.12,z+1.7],
+
+      .34
+
+    );
+
+  }
+
+
+
+  sign(staticWorld,"전기 조심",x,1.75,z+.153,.29,.16,"#e4c46e","#433c30");
+
+}
+
+
+
+const poleZ=[-17,-5,7,18];
+
+
+
+for(let i=0;i<poleZ.length-1;i++) {
+
+  for(let j=-1;j<=1;j++) {
+
+    const x1=poleZ[i]===7?-2.03:2.03;
+
+    const x2=poleZ[i+1]===7?-2.03:2.03;
+
+
+
+    overheadWire(
+
+      [x1+j*.39,5.98,poleZ[i]],
+
+      [x2+j*.39,5.98,poleZ[i+1]],
+
+      .75+j*.1
+
+    );
+
+  }
+
+}
+
+
+
+// Distant rooflines behind the playable alley.
+
+for(let s of [-1,1]) {
+
+  for(let i=0;i<11;i++) {
+
+    const z=-25+i*5;
+
+    const h=range(4,8);
+
+    const x=s*range(11,15);
+
+
+
+    box(staticWorld,x,h/2-.1,z,5,h,5.3,
+
+      pick([0x9c8070,0x9f8d79,0x9c6753,0x90867a]));
+
+
+
+    box(staticWorld,x,h,z,5.4,.25,5.65,0x4f5351);
+
+
+
+    for(let f=1;f<h-1;f+=2.2) {
+
+      for(let j=-1;j<=1;j++) {
+
+        box(staticWorld,x-s*2.52,f+.4,z+j*1.28,.045,1,.78,0x626e6b);
+
+      }
+
+    }
+
+  }
+
+}
+
+
+
+// Alley entrance at the south.
+
+box(staticWorld,0,0,21,15,.12,2.5,asphalt);
+
+box(staticWorld,0,1.94,23,17,3.9,.3,darkBrick);
+
+
+
+sign(staticWorld,"쌍문동",0,2.7,22.83,2.1,.55,"#426252","#f2e8cd",PI);
+
+
+
+for(let i=0;i<6;i++) {
+
+  box(staticWorld,-1.44,.075+i*.15,20.5+i*.32,1.7,.15,.34,concrete);
+
+}
+
+
+
+for(let s of [-1,1]) {
+
+  box(staticWorld,s*2.7,1.4,-20.25,3.3,2.8,.3,brick);
+
+}
+
+
+
+box(staticWorld,0,1.37,-20.25,2.4,2.75,.18,0x446356);
+
+
+
+for(let i=-5;i<=5;i++) {
+
+  box(staticWorld,i*.21,1.35,-20.14,.032,2.5,.03,0x365045);
+
+}
+
+
+
+sign(staticWorld,"골목 끝",0,2.95,-20.04,1.4,.4,"#d2c5a3","#5e5140");
+
+
+
+// ----------------------------------------------------------
+
+// 4. ROOM DATA
+
+// Local coordinates: u = sideways along a house,
+
+// v = depth into a house.
+
+// ----------------------------------------------------------
+
+
+
+const houseData=[
+
+  {
+
+    id:"mi",
+
+    name:"Mi-young’s crowded home",
+
+    korean:"박씨네",
+
+    side:-1,z:12,
+
+    gate:0x47776d,
+
+    outside:brick,
+
+    paper:"#e1cfaa",
+
+    blanket:0xb9564f,
+
+    accent:0xb76d4a,
+
+    floor:0,
+
+    type:"crowded"
+
+  },
+
+  {
+
+    id:"jun",
+
+    name:"Jun-seo’s downstairs room",
+
+    korean:"한씨네",
+
+    side:1,z:12,
+
+    gate:0x355870,
+
+    outside:darkBrick,
+
+    paper:"#c9d1b4",
+
+    blanket:0x48758a,
+
+    accent:0x38617c,
+
+    floor:-.48,
+
+    type:"downstairs"
+
+  },
+
+  {
+
+    id:"hwa",
+
+    name:"The seamstress’s home",
+
+    korean:"오씨네",
+
+    side:-1,z:0,
+
+    gate:0x854d47,
+
+    outside:brick,
+
+    paper:"#d8c0ab",
+
+    blanket:0x89965e,
+
+    accent:0x905f48,
+
+    floor:0,
+
+    type:"sewing"
+
+  },
+
+  {
+
+    id:"min",
+
+    name:"Min-gyu’s family home",
+
+    korean:"이씨네",
+
+    side:1,z:0,
+
+    gate:0x618076,
+
+    outside:darkBrick,
+
+    paper:"#d9d1b8",
+
+    blanket:0x9b764b,
+
+    accent:0x7d6347,
+
+    floor:0,
+
+    type:"radio"
+
+  },
+
+  {
+
+    id:"ara",
+
+    name:"Ara’s quiet photography room",
+
+    korean:"정씨네",
+
+    side:-1,z:-12,
+
+    gate:0x485e67,
+
+    outside:brick,
+
+    paper:"#dcd8c4",
+
+    blanket:0x5f7b84,
+
+    accent:0x456c68,
+
+    floor:0,
+
+    type:"photo"
+
+  },
+
+  {
+
+    id:"shop",
+
+    name:"Han’s corner shop",
+
+    korean:"한복상회",
+
+    side:1,z:-12,
+
+    gate:0x427358,
+
+    outside:darkBrick,
+
+    paper:"#d2bf9d",
+
+    blanket:0x785c41,
+
+    accent:0x488157,
+
+    floor:0,
+
+    type:"shop"
+
+  }
+
+];
+
+
+
+function world(h,u,v,y=0) {
+
+  return new V(h.side*(2.65+v),h.floor+y,h.z-h.side*u);
+
+}
+
+
+
+function local(h,x,z) {
+
+  return {
+
+    u:(h.z-z)*h.side,
+
+    v:x*h.side-2.65
+
+  };
+
+}
+
+
+
+function furnitureBlock(h,u,v,w,d) {
+
+  const p=world(h,u,v);
+
+  block(p.x,p.z,d,w);
+
+}
+
+
+
+function homeById(id) {
+
+  return homes.find(h=>h.id===id);
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 5. HOUSEHOLD OBJECTS
+
+// ----------------------------------------------------------
+
+
+
+function lowTable(h,u,v,w=1.6,d=1.05) {
+
+  const p=h.room;
+
+
+
+  box(p,u,.34,v,w,.095,d,0x825232);
+
+  box(p,u,.39,v,w-.06,.012,d-.06,0xa67043);
+
+
+
+  for(const a of [-1,1]) {
+
+    for(const b of [-1,1]) {
+
+      box(p,u+a*(w/2-.11),.17,v+b*(d/2-.11),.09,.32,.09,0x5e3924);
+
+    }
+
+  }
+
+
+
+  furnitureBlock(h,u,v,w,d);
+
+}
+
+
+
+function bowl(parent,x,y,z,c=0xece4cd) {
+
+  cyl(parent,x,y+.055,z,.117,.065,.11,c,18);
+
+  cyl(parent,x,y+.111,z,.096,.096,.005,0xbaaf92,18);
+
+  cyl(parent,x,y+.114,z,.078,.078,.005,0xd9caad,18);
+
+}
+
+
+
+function kettle(p,x,y,z) {
+
+  cyl(p,x,y+.13,z,.145,.17,.24,0xa9aaa1,18);
+
+  cyl(p,x,y+.265,z,.136,.14,.045,0xc4c2af,18);
+
+  cyl(p,x,y+.304,z,.034,.034,.04,0x3c3935,10);
+
+
+
+  rod(p,[x+.12,y+.12,z],[x+.28,y+.23,z],.038,0xb8b9ae);
+
+  rod(p,[x-.13,y+.22,z],[x-.13,y+.38,z],.017,0x393933);
+
+  rod(p,[x+.13,y+.22,z],[x+.13,y+.38,z],.017,0x393933);
+
+  rod(p,[x-.13,y+.38,z],[x+.13,y+.38,z],.021,0x393933);
+
+}
+
+
+
+function blankets(h,u,v,n=4) {
+
+  const p=h.room;
+
+
+
+  for(let i=0;i<n;i++) {
+
+    const c=i%2?h.blanket:pick([0xd7bc8e,0xe0ded1,0xc7b899]);
+
+
+
+    box(p,u,.09+i*.165,v,1.34,.15,.74,c);
+
+
+
+    for(let j=-2;j<=2;j++) {
+
+      box(p,u+j*.23,.09+i*.165,v-.375,.018,.14,.012,
+
+        i%2?0xe0c99c:0x9c8c70);
+
+    }
+
+  }
+
+
+
+  ball(p,u,.1+n*.165,v,.51,.12,.29,0xe5daca);
+
+  furnitureBlock(h,u,v,1.4,.78);
+
+}
+
+
+
+function cushion(p,x,z,color) {
+
+  box(p,x,.055,z,.57,.1,.51,color);
+
+  box(p,x,.11,z,.49,.015,.435,color);
+
+}
+
+
+
+function shoes(p,u,v,color=0x403d37) {
+
+  for(let i=-1;i<=1;i+=2) {
+
+    ball(p,u+i*.088,.051,v,.073,.05,.145,color);
+
+    ball(p,u+i*.088,.083,v+.03,.059,.035,.083,0x292b28);
+
+    box(p,u+i*.088,.025,v,.15,.027,.25,0xc9c8b9);
+
+  }
+
+}
+
+
+
+function jar(p,x,z,s=1) {
+
+  cyl(p,x,.20*s,z,.19*s,.21*s,.38*s,0x654434,16);
+
+  ball(p,x,.25*s,z,.237*s,.24*s,.237*s,0x654434);
+
+  cyl(p,x,.48*s,z,.15*s,.17*s,.1*s,0x543629,16);
+
+  cyl(p,x,.544*s,z,.19*s,.19*s,.045*s,0x473325,16);
+
+}
+
+
+
+function television(h,u,v) {
+
+  const p=h.room;
+
+
+
+  box(p,u,.28,v,1.18,.55,.56,0x7a5034);
+
+  box(p,u,.91,v,1.04,.74,.58,0x583d2d);
+
+
+
+  box(p,u-.075,.91,v-.304,.76,.55,.036,0x252a29);
+
+  box(p,u-.075,.91,v-.325,.69,.47,.016,0x7a8a82);
+
+
+
+  for(let i=0;i<5;i++) {
+
+    box(p,u+.402,.76+i*.06,v-.316,.104,.02,.02,0x312c25);
+
+  }
+
+
+
+  rod(p,[u,1.28,v],[u-.32,1.73,v],.009,0x45443c);
+
+  rod(p,[u,1.28,v],[u+.38,1.69,v],.009,0x45443c);
+
+
+
+  furnitureBlock(h,u,v,1.18,.62);
+
+}
+
+
+
+function radio(p,x,y,z) {
+
+  box(p,x,y+.16,z,.64,.32,.22,0x57534a);
+
+  box(p,x,y+.16,z-.12,.59,.25,.025,0xb3aa92);
+
+
+
+  for(const a of [-1,1]) {
+
+    const o=cyl(p,x+a*.194,y+.16,z-.143,.093,.093,.02,0x363731,16);
+
+    o.rotation.x=PI/2;
+
+  }
+
+
+
+  box(p,x,y+.173,z-.144,.158,.094,.018,0x423f37);
+
+  box(p,x,y+.26,z-.146,.17,.02,.02,0xc4a265);
+
+
+
+  rod(p,[x+.2,y+.32,z],[x+.49,y+.72,z],.008,0x52524a);
+
+}
+
+
+
+function telephone(p,x,y,z) {
+
+  box(p,x,y+.072,z,.34,.145,.25,0x352f27);
+
+
+
+  const dial=cyl(p,x,y+.156,z,.086,.086,.018,0xb0a58f,16);
+
+
+
+  for(let i=0;i<9;i++) {
+
+    const a=i/9*PI*2;
+
+    cyl(p,x+Math.cos(a)*.063,y+.17,z+Math.sin(a)*.063,
+
+      .009,.009,.012,0x332d24,8);
+
+  }
+
+
+
+  box(p,x,y+.20,z+.078,.39,.067,.075,0x362f29);
+
+
+
+  for(const s of [-1,1]) {
+
+    ball(p,x+s*.165,y+.18,z+.079,.065,.053,.062,0x312c26);
+
+  }
+
+}
+
+
+
+function standingFan(h,u,v) {
+
+  const p=h.room;
+
+
+
+  cyl(p,u,.04,v,.22,.26,.07,0x849c91,18);
+
+  cyl(p,u,.45,v,.024,.036,.83,0x819289,12);
+
+
+
+  const ring=new THREE.Mesh(
+
+    new THREE.TorusGeometry(.32,.018,6,26),
+
+    mat(0x84958d)
+
+  );
+
+
+
+  ring.position.set(u,.99,v);
+
+  p.add(ring);
+
+
+
+  const hub=group(p,u,.99,v);
+
+
+
+  for(let i=0;i<3;i++) {
+
+    const a=i*PI*2/3;
+
+    const b=ball(hub,Math.sin(a)*.134,Math.cos(a)*.134,0,
+
+      .073,.148,.018,0xbac9b9);
+
+    b.rotation.z=-a;
+
+  }
+
+
+
+  ball(hub,0,0,-.05,.06,.06,.05,0x7b8f82);
+
+  animatedFans.push(hub);
+
+  furnitureBlock(h,u,v,.45,.45);
+
+}
+
+
+
+function cabinet(h,u,v,w=1.2) {
+
+  const p=h.room;
+
+
+
+  box(p,u,.43,v,w,.86,.47,0x785332);
+
+
+
+  for(let i=0;i<3;i++) {
+
+    box(p,u,.15+i*.27,v-.245,w-.07,.235,.025,0x93663d);
+
+    ball(p,u,.15+i*.27,v-.272,.033,.026,.024,0xc6a267);
+
+  }
+
+
+
+  furnitureBlock(h,u,v,w,.5);
+
+}
+
+
+
+function books(p,x,y,z,n=6) {
+
+  for(let i=0;i<n;i++) {
+
+    const h=range(.18,.30);
+
+
+
+    box(p,x+i*.063,y+h/2,z,
+
+      .055,h,.16,
+
+      pick([0x9e4b42,0x687b6d,0xbaa36b,0x475b6a,0xe6d8af]));
+
+
+
+    box(p,x+i*.063,y+h*.7,z-.083,.045,.02,.007,0xe6d5ab);
+
+  }
+
+}
+
+
+
+function schoolBag(p,x,z,c=0x664433) {
+
+  box(p,x,.235,z,.4,.44,.16,c);
+
+  box(p,x,.24,z-.09,.33,.24,.036,0x7d5d43);
+
+  box(p,x,.35,z-.116,.25,.024,.015,0x493927);
+
+  box(p,x,.48,z,.15,.043,.045,0x483628);
+
+}
+
+
+
+function calendar(p,u,v) {
+
+  const tex=canvasTexture(384,512,(ctx,w,h)=>{
+
+    ctx.fillStyle="#f0ead7";
+
+    ctx.fillRect(0,0,w,h);
+
+    ctx.fillStyle="#a44337";
+
+    ctx.font='bold 65px sans-serif';
+
+    ctx.textAlign="center";
+
+    ctx.fillText("1988",w/2,82);
+
+    ctx.font='bold 72px sans-serif';
+
+    ctx.fillText("10",w/2,166);
+
+
+
+    ctx.font='22px sans-serif';
+
+
+
+    ["일","월","화","수","목","금","토"].forEach((d,i)=>{
+
+      ctx.fillStyle=i===0?"#ad4037":"#514938";
+
+      ctx.fillText(d,31+i*53,221);
+
+    });
+
+
+
+    for(let i=1;i<=31;i++) {
+
+      const n=i+5;
+
+      const col=n%7;
+
+      ctx.fillStyle=col===0?"#ad4037":"#514938";
+
+      ctx.fillText(i,31+col*53,262+Math.floor(n/7)*39);
+
+    }
+
+  });
+
+
+
+  const o=new THREE.Mesh(
+
+    new THREE.PlaneGeometry(.53,.71),
+
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})
+
+  );
+
+
+
+  o.position.set(u,1.64,v);
+
+  o.rotation.y=PI;
+
+  p.add(o);
+
+}
+
+
+
+function familyPicture(p,u,v,count=4) {
+
+  box(p,u,1.75,v,.88,.65,.055,0x60442c);
+
+
+
+  const tex=canvasTexture(320,224,(ctx,w,h)=>{
+
+    ctx.fillStyle="#b3a58a";
+
+    ctx.fillRect(0,0,w,h);
+
+    ctx.fillStyle="#8b8068";
+
+    ctx.fillRect(0,125,w,99);
+
+
+
+    for(let i=0;i<count;i++) {
+
+      const x=45+i*(230/Math.max(1,count-1));
+
+      const y=85+(i%2)*28;
+
+
+
+      ctx.fillStyle=["#655142","#6a776b","#896052","#545b60"][i%4];
+
+      ctx.fillRect(x-26,y+22,52,82);
+
+
+
+      ctx.fillStyle="#d0aa84";
+
+      ctx.beginPath();
+
+      ctx.arc(x,y,23,0,PI*2);
+
+      ctx.fill();
+
+
+
+      ctx.fillStyle="#3d352d";
+
+      ctx.beginPath();
+
+      ctx.arc(x,y-8,24,PI,PI*2);
+
+      ctx.fill();
+
+
+
+      ctx.fillStyle="#493d34";
+
+      ctx.fillRect(x-10,y,3,3);
+
+      ctx.fillRect(x+7,y,3,3);
+
+    }
+
+  });
+
+
+
+  const o=new THREE.Mesh(
+
+    new THREE.PlaneGeometry(.77,.54),
+
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})
+
+  );
+
+
+
+  o.position.set(u,1.75,v-.032);
+
+  o.rotation.y=PI;
+
+  p.add(o);
+
+}
+
+
+
+function analogClock(p,u,v) {
+
+  const tex=canvasTexture(256,256,(ctx,w,h)=>{
+
+    ctx.fillStyle="#eee7cf";
+
+    ctx.fillRect(0,0,w,h);
+
+    ctx.strokeStyle="#503e32";
+
+    ctx.lineWidth=11;
+
+    ctx.beginPath();
+
+    ctx.arc(128,128,115,0,PI*2);
+
+    ctx.stroke();
+
+
+
+    ctx.fillStyle="#4b4034";
+
+    ctx.font="18px serif";
+
+    ctx.textAlign="center";
+
+    ctx.textBaseline="middle";
+
+
+
+    for(let i=1;i<=12;i++) {
+
+      const a=i*PI/6;
+
+      ctx.fillText(i,128+Math.sin(a)*91,128-Math.cos(a)*91);
+
+    }
+
+
+
+    ctx.lineWidth=6;
+
+    ctx.beginPath();
+
+    ctx.moveTo(128,128);
+
+    ctx.lineTo(159,165);
+
+    ctx.moveTo(128,128);
+
+    ctx.lineTo(74,88);
+
+    ctx.stroke();
+
+  });
+
+
+
+  const o=new THREE.Mesh(
+
+    new THREE.PlaneGeometry(.45,.45),
+
+    new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide})
+
+  );
+
+
+
+  o.position.set(u,2.18,v);
+
+  o.rotation.y=PI;
+
+  p.add(o);
+
+}
+
+
+
+function coatRack(p,u,v) {
+
+  box(p,u,1.79,v,.92,.065,.085,0x725238);
+
+
+
+  for(let i=0;i<3;i++) {
+
+    const x=u+(i-1)*.28;
+
+    const c=[0x354b59,0x995743,0x767254][i];
+
+
+
+    box(p,x,1.33,v-.07,.23,.74,.10,c);
+
+
+
+    for(let s of [-1,1]) {
+
+      const sleeve=box(p,x+s*.133,1.37,v-.06,.084,.44,.09,c);
+
+      sleeve.rotation.z=s*.16;
+
+    }
+
+
+
+    box(p,x,1.69,v-.08,.16,.09,.11,0xe2d4ba);
+
+  }
+
+}
+
+
+
+function lunchbox(p,x,y,z) {
+
+  box(p,x,y+.055,z,.35,.11,.23,0xadb0a5);
+
+  box(p,x,y+.115,z,.365,.025,.24,0xc1c0b2);
+
+  box(p,x,y+.132,z,.31,.008,.18,0xafb1a5);
+
+  box(p,x,y+.08,z,.028,.13,.25,0x886f49);
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 6. ARCHITECTURE AND INTERIORS
+
+// ----------------------------------------------------------
+
+
+
+function buildHome(data) {
+
+  const h={...data};
+
+
+
+  h.root=group(staticWorld,h.side*2.65,0,h.z);
+
+  h.root.rotation.y=h.side*PI/2;
+
+  h.room=group(h.root,0,h.floor,0);
+
+  homes.push(h);
+
+
+
+  const r=h.root;
+
+  const p=h.room;
+
+  const shop=h.type==="shop";
+
+  const doorHalf=shop?1.48:1.03;
+
+  h.doorHalf=doorHalf;
+
+
+
+  // Interior floor and finished walls.
+
+  box(p,0,-.085,3.65,9.75,.17,6.9,
+
+    shop?shopWood:floorWood);
+
+
+
+  const wallpaper=surface("wallpaper",h.paper,2.3,1.2);
+
+
+
+  box(p,0,1.52,7.04,9.86,3.04,.16,wallpaper);
+
+
+
+  for(const s of [-1,1]) {
+
+    box(p,s*4.92,1.52,3.51,.18,3.04,7.2,wallpaper);
+
+    box(p,s*4.80,.085,3.51,.055,.17,7.05,0x775b3f);
+
+  }
+
+
+
+  box(p,0,.085,6.92,9.7,.17,.055,0x775b3f);
+
+  box(p,0,3.03,3.52,10,.14,7.25,0xe2dccb);
+
+
+
+  // Street-facing walls and entry.
+
+  for(const s of [-1,1]) {
+
+    const w=5-doorHalf;
+
+    const u=s*(doorHalf+w/2);
+
+
+
+    box(r,u,1.56,.045,w,3.12,.24,h.outside);
+
+    box(r,u,.19,-.10,w,.38,.17,concrete);
+
+
+
+    // Painted window frames.
+
+    box(r,s*3.06,1.55,-.10,1.88,1.27,.105,0x574a3a);
+
+    box(r,s*3.06,1.57,-.17,1.66,1.08,.035,0x8f9b92);
+
+
+
+    for(let n=-2;n<=2;n++) {
+
+      box(r,s*3.06+n*.33,1.55,-.20,.042,1.15,.046,0x605445);
+
+    }
+
+
+
+    box(r,s*3.06,1.54,-.205,1.76,.045,.043,0x594c3e);
+
+    box(r,s*3.06,.90,-.23,2,.09,.34,concrete);
+
+
+
+    if(!shop) {
+
+      // Gate leaves standing open alongside the entry.
+
+      box(r,s*(doorHalf+.09),1.05,-.43,.09,2.10,.9,h.gate);
+
+
+
+      for(let n=0;n<7;n++) {
+
+        box(r,s*(doorHalf+.15),1.05,-.80+n*.125,.025,1.95,.024,
+
+          0x46584f);
+
+      }
+
+    }
+
+  }
+
+
+
+  box(r,0,2.72,.04,doorHalf*2,.81,.24,h.outside);
+
+  box(r,0,2.31,-.19,doorHalf*2+.22,.105,.42,0x5c4736);
+
+
+
+  for(const s of [-1,1]) {
+
+    box(r,s*doorHalf,1.15,-.035,.10,2.30,.16,0x604936);
+
+  }
+
+
+
+  // Street gate plaque.
+
+  if(!shop) {
+
+    sign(r,h.korean,doorHalf+.54,1.8,-.095,.79,.33,
+
+      "#d7c9a5","#493c2a",PI);
+
+  }
+
+
+
+  // Roof, weathered concrete coping and tiles.
+
+  box(r,0,3.21,3.43,10.25,.25,7.54,concrete);
+
+
+
+  for(let i=0;i<29;i++) {
+
+    const tile=cyl(r,-4.91+i*.35,3.40,3.42,.16,.16,7.59,
+
+      i%3===0?0x505957:0x48504f,8);
+
+    tile.rotation.x=PI/2;
+
+  }
+
+
+
+  box(r,0,3.21,-.43,10.28,.18,.24,0x4a504c);
+
+
+
+  // Rooftop staircase enclosure and water tank.
+
+  box(r,3.52,4.08,5.92,2.05,1.50,1.9,0xa69c88);
+
+  box(r,3.52,4.88,5.92,2.17,.16,2.03,0x555c58);
+
+
+
+  cyl(r,-3.15,3.97,5.68,.55,.55,1.02,0x627e84,16);
+
+  cyl(r,-3.15,4.5,5.68,.57,.57,.07,0x536e73,16);
+
+
+
+  // Exterior rainwater pipe.
+
+  cyl(r,4.58,1.66,-.22,.05,.05,3.35,0x6e786f,10);
+
+  rod(r,[4.58,.1,-.22],[4.58,.1,-.50],.05,0x6e786f);
+
+
+
+  // Entrance floor and downstairs steps.
+
+  if(h.floor<0) {
+
+    for(let i=0;i<4;i++) {
+
+      box(r,0,-.06-i*.12,.18+i*.36,doorHalf*2-.08,.12,.38,concrete);
+
+    }
+
+
+
+    for(const s of [-1,1]) {
+
+      rod(r,[s*.88,.9,.1],[s*.88,.45,1.5],.029,0x5b625d);
+
+    }
+
+  } else {
+
+    box(r,0,.025,.23,doorHalf*2,.05,.48,concrete);
+
+  }
+
+
+
+  // Interior light fittings.
+
+  const lampMat=new THREE.MeshStandardMaterial({
+
+    color:0xfaf0d1,
+
+    emissive:0xffdc99,
+
+    emissiveIntensity:.7
+
+  });
+
+
+
+  cyl(p,0,2.85,3.6,.23,.29,.12,lampMat,16);
+
+  cyl(p,0,2.96,3.6,.018,.018,.2,0x51493e,8);
+
+
+
+  const light=new THREE.PointLight(0xffd396,5.5,8,1.65);
+
+  const lp=world(h,0,3.6,2.61);
+
+  light.position.copy(lp);
+
+  scene.add(light);
+
+  lights.push(light);
+
+
+
+  // Slippers, wall photos and everyday household traces.
+
+  if(!shop) {
+
+    shoes(p,-.68,1.64,0x3f4444);
+
+    shoes(p,.65,1.75,0x985a4c);
+
+    shoes(p,-1.04,1.76,0x526b67);
+
+
+
+    calendar(p,-1.07,6.94);
+
+    analogClock(p,1.30,6.94);
+
+    familyPicture(p,3.12,6.94,h.type==="crowded"?5:3);
+
+    coatRack(p,-3.69,6.84);
+
+
+
+    jar(r,3.83,-.55,.92);
+
+    jar(r,4.34,-.53,.75);
+
+  }
+
+
+
+  if(h.type==="crowded") {
+
+    blankets(h,-3.28,5.84,5);
+
+    blankets(h,3.55,5.94,3);
+
+    television(h,2.05,6.39);
+
+    cabinet(h,-2.14,6.47,1.1);
+
+
+
+    lowTable(h,0,4.63,1.88,1.15);
+
+    bowl(p,-.52,.4,4.35);
+
+    bowl(p,.56,.4,4.80);
+
+    kettle(p,.62,.4,4.32);
+
+
+
+    for(let i=0;i<2;i++) {
+
+      box(p,-.35+i*.035,.427,4.33,.014,.012,.29,0x594435);
+
+    }
+
+
+
+    cushion(p,-1.43,4.65,0x9b6557);
+
+    cushion(p,1.41,4.45,0x638275);
+
+    cushion(p,.22,5.67,0x99885e);
+
+
+
+    schoolBag(p,-2.72,2.00);
+
+    books(p,-2.55,.865,6.42,7);
+
+    standingFan(h,3.82,3.07);
+
+
+
+    // Room partition with a broad open doorway.
+
+    box(p,-3.64,1.18,3.36,2.30,2.36,.09,0x9b815c);
+
+    box(p,-3.64,1.21,3.30,2.19,2.12,.045,0xe0d7bc);
+
+
+
+    for(let i=-3;i<=3;i++) {
+
+      box(p,-3.64+i*.3,1.21,3.26,.025,2.12,.025,0x9b825f);
+
+    }
+
+
+
+    furnitureBlock(h,-3.64,3.33,2.3,.11);
+
+
+
+    sign(p,"밥 꼭 먹어!",-3.60,1.40,3.23,.68,.32,
+
+      "#f0e5bd","#6a4931",PI);
+
+  }
+
+
+
+  if(h.type==="downstairs") {
+
+    television(h,-2.56,6.36);
+
+    blankets(h,3.65,5.85,3);
+
+    cabinet(h,1.74,6.44,1.55);
+
+    telephone(p,1.5,.87,6.37);
+
+    lowTable(h,-.23,4.37);
+
+    lunchbox(p,-.56,.40,4.30);
+
+    radio(p,.17,.40,4.42);
+
+    books(p,2.02,.87,6.4,5);
+
+
+
+    cushion(p,-.15,3.45,0x405e79);
+
+    cushion(p,-1.58,4.2,0x856844);
+
+    schoolBag(p,3.89,2.46,0x374b5b);
+
+
+
+    sign(p,["오늘 할 일","숙제 먼저"],.07,1.47,6.92,.78,.63,
+
+      "#ebddba","#424b47",PI);
+
+  }
+
+
+
+  if(h.type==="sewing") {
+
+    blankets(h,-3.63,5.88,3);
+
+    cabinet(h,2.92,6.4,1.81);
+
+    lowTable(h,-.6,4.77,2.04,1.20);
+
+
+
+    // Sewing machine.
+
+    box(p,-.75,.48,4.74,.75,.11,.42,0x393b35);
+
+    box(p,-.47,.68,4.74,.15,.42,.24,0x444942);
+
+    box(p,-.75,.91,4.74,.64,.14,.22,0x424640);
+
+    rod(p,[-1,.84,4.74],[-1,.58,4.74],.012,0xadada1);
+
+
+
+    for(let i=0;i<4;i++) {
+
+      cyl(p,2.35+i*.21,.945,6.36,.058,.058,.145,
+
+        [0x8c3c42,0x566f81,0xd2b863,0x74805f][i],10);
+
+    }
+
+
+
+    cushion(p,-.6,3.65,0xac785f);
+
+    cushion(p,1.6,4.64,0x6c8c6a);
+
+    standingFan(h,-3.73,2.58);
+
+    telephone(p,3.32,.87,6.36);
+
+    kettle(p,1.28,0,5.6);
+
+
+
+    sign(p,"수선합니다",-.04,1.65,6.93,1.18,.38,
+
+      "#e5d7ba","#7b423d",PI);
+
+  }
+
+
+
+  if(h.type==="radio") {
+
+    blankets(h,3.3,5.84,4);
+
+    cabinet(h,-2.5,6.42,1.75);
+
+    television(h,1.28,6.38);
+
+    lowTable(h,.5,4.47,1.9,1.12);
+
+
+
+    radio(p,.31,.4,4.55);
+
+
+
+    for(let i=0;i<5;i++) {
+
+      box(p,-.04+i*.13,.42,4.13,.115,.04,.19,
+
+        [0x503e31,0x625e4e,0x94764e,0x413d35,0x8f5748][i]);
+
+    }
+
+
+
+    telephone(p,-2.65,.87,6.43);
+
+    books(p,-2.28,.87,6.38,5);
+
+
+
+    cushion(p,.17,3.46,0x736448);
+
+    schoolBag(p,-3.53,2.55);
+
+
+
+    sign(p,["가을 음악회","10월 22일"],.1,1.53,6.92,.95,.7,
+
+      "#d6c89e","#566443",PI);
+
+
+
+    // Original children's cartoon poster.
+
+    sign(p,["꼬마 별이","만화 극장"],2.1,1.64,6.92,.85,.61,
+
+      "#d3c68c","#345a54",PI);
+
+  }
+
+
+
+  if(h.type==="photo") {
+
+    blankets(h,-3.83,5.90,2);
+
+    cabinet(h,3.33,6.42,1.64);
+
+    lowTable(h,.03,4.75,1.78,1.09);
+
+
+
+    cushion(p,-.09,3.72,0x52716f);
+
+    books(p,2.81,.87,6.39,7);
+
+
+
+    // Film camera.
+
+    box(p,-.39,.53,4.76,.35,.24,.19,0x373831);
+
+
+
+    const lens=cyl(p,-.39,.53,4.61,.092,.092,.17,0x252b2b,18);
+
+    lens.rotation.x=PI/2;
+
+
+
+    box(p,-.38,.685,4.76,.12,.07,.09,0x494a41);
+
+
+
+    // Drying photographs.
+
+    rod(p,[-3.05,2.23,6.66],[2.31,2.23,6.66],.008,0x6c5741);
+
+
+
+    for(let i=0;i<7;i++) {
+
+      const x=-2.72+i*.68;
+
+      const photo=box(p,x,2.00,6.61,.37,.43,.012,0xe9dfcb);
+
+      photo.rotation.z=range(-.07,.07);
+
+
+
+      box(p,x,2.02,6.595,.32,.32,.012,
+
+        pick([0x6b756c,0x8c7862,0x7e8277,0x696f71]));
+
+
+
+      box(p,x,2.22,6.58,.047,.12,.033,0x966c3b);
+
+    }
+
+
+
+    sign(p,"사진은 추억이다",.12,1.43,6.93,1.28,.33,
+
+      "#e8dfc9","#3d5d55",PI);
+
+  }
+
+
+
+  if(shop) {
+
+    sign(r,"한복상회",0,2.83,-.12,4.0,.78,
+
+      "#e5dab9","#a13e30",PI);
+
+
+
+    sign(r,"과자 · 음료 · 문구",0,2.31,-.27,3.25,.29,
+
+      "#47684e","#f0e3ba",PI);
+
+
+
+    // Striped shop awning.
+
+    for(let i=0;i<12;i++) {
+
+      const canopy=box(r,-2.75+i*.5,2.25,-.59,.50,.07,1.03,
+
+        i%2?0xc6c3a6:0x64816b);
+
+      canopy.rotation.x=-.13;
+
+    }
+
+
+
+    // Product shelves.
+
+    for(const u of [-3.86,3.86]) {
+
+      for(let shelf=0;shelf<4;shelf++) {
+
+        box(p,u,.33+shelf*.47,4.28,1.13,.06,4.20,0x86603f);
+
+
+
+        for(let i=0;i<9;i++) {
+
+          const v=2.48+i*.43;
+
+          const c=pick([0xb94b38,0xcda348,0x809957,0xd7c794,0x547d72]);
+
+
+
+          box(p,u,.52+shelf*.47,v,.66,.31,.29,c);
+
+          box(p,u-Math.sign(u)*.34,.52+shelf*.47,v,.013,.12,.22,0xeadab0);
+
+        }
+
+      }
+
+
+
+      furnitureBlock(h,u,4.28,1.15,4.2);
+
+    }
+
+
+
+    box(p,.28,.46,4.84,2.93,.92,.84,0x775136);
+
+    box(p,.28,.96,4.84,3.04,.11,.93,0xb28450);
+
+    furnitureBlock(h,.28,4.84,3.04,.93);
+
+
+
+    // Glass candy jars.
+
+    for(let i=0;i<3;i++) {
+
+      cyl(p,.74+i*.27,1.17,4.56,.10,.11,.30,
+
+        [0xb48764,0xc4ad63,0x8eab88][i],14);
+
+      cyl(p,.74+i*.27,1.34,4.56,.115,.115,.055,0x545e51,14);
+
+    }
+
+
+
+    box(p,-.78,1.16,4.88,.47,.30,.37,0x5d6356);
+
+
+
+    for(let i=0;i<3;i++) {
+
+      for(let j=0;j<4;j++) {
+
+        box(p,-.92+j*.082,1.325,4.75+i*.075,.055,.025,.044,0xbcb9a2);
+
+      }
+
+    }
+
+
+
+    sign(p,"외상 장부",-.77,1.53,4.74,.61,.25,
+
+      "#f0deb7","#7c4738",PI);
+
+
+
+    sign(p,["우유   250원","연필   100원","사탕    50원"],.13,1.84,6.93,
+
+      1.65,1.14,"#375646","#eee4c3",PI);
+
+
+
+    // Drink crates outside.
+
+    for(let i=0;i<2;i++) {
+
+      box(r,-2.12,.19+i*.39,-.54,.92,.38,.57,0x9b4936);
+
+
+
+      for(let j=0;j<5;j++) {
+
+        cyl(r,-2.48+j*.18,.42+i*.39,-.54,.049,.06,.30,
+
+          0x426a52,10);
+
+      }
+
+    }
+
+
+
+    const cratePos=world(h,-2.12,-.54);
+
+    block(cratePos.x,cratePos.z,.65,.98);
+
+  }
+
+
+
+  return h;
+
+}
+
+
+
+houseData.forEach(buildHome);
+
+
+
+// Fill small gaps between houses with brick boundary walls.
+
+for(const s of [-1,1]) {
+
+  for(const z of [-6,6,18,-18]) {
+
+    box(staticWorld,s*2.78,1.38,z,.37,2.76,2.02,darkBrick);
+
+    box(staticWorld,s*2.77,2.81,z,.44,.12,2.1,concrete);
+
+  }
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 7. SHARED EXTERIOR DETAILS
+
+// ----------------------------------------------------------
+
+
+
+const tapPosition=new V(1.77,0,8.88);
+
+
+
+box(staticWorld,1.88,.105,8.88,.99,.21,1.15,concrete);
+
+box(staticWorld,1.91,.20,8.88,.70,.03,.82,0x686f68);
+
+
+
+cyl(staticWorld,2.20,.55,8.88,.043,.043,1.1,0x737b74,10);
+
+rod(staticWorld,[2.20,1.06,8.88],[1.88,1.06,8.88],.042,0x8a9086);
+
+rod(staticWorld,[1.88,1.06,8.88],[1.88,.95,8.88],.038,0x8a9086);
+
+
+
+box(staticWorld,2.19,1.15,8.88,.23,.045,.05,0xa55743);
+
+
+
+cyl(staticWorld,1.68,.36,8.88,.25,.19,.30,0x547d91,18);
+
+cyl(staticWorld,1.68,.52,8.88,.235,.235,.018,0x344e58,18);
+
+
+
+block(1.88,8.88,.95,1.12);
+
+
+
+sign(staticWorld,"수도",2.46,1.5,8.88,.44,.28,
+
+  "#d6c8a8","#395a53",-PI/2);
+
+
+
+// Laundry lines.
+
+for(const z of [4.8,-7.6,15.6]) {
+
+  overheadWire([-2.67,3.04,z],[2.68,3.2,z+.25],.20);
+
+
+
+  for(let i=0;i<5;i++) {
+
+    const x=-1.8+i*.85;
+
+    const y=2.64+Math.abs(x)*.025;
+
+
+
+    const cloth=box(staticWorld,x,y,z+.10,.56,.72,.035,
+
+      pick([0xc7c3ad,0xb09a7b,0x66818a,0xc3a392]));
+
+
+
+    cloth.rotation.z=range(-.08,.08);
+
+
+
+    for(let s of [-1,1]) {
+
+      box(staticWorld,x+s*.17,y+.36,z+.10,.035,.095,.042,0x896845);
+
+    }
+
+  }
+
+}
+
+
+
+// Shared benches.
+
+function bench(x,z) {
+
+  box(staticWorld,x,.40,z,.54,.12,1.94,0x8e6541);
+
+  box(staticWorld,x,.47,z,.49,.032,1.85,0xa37b4f);
+
+
+
+  for(let n of [-1,1]) {
+
+    box(staticWorld,x,.20,z+n*.73,.40,.40,.11,0x65523e);
+
+  }
+
+
+
+  block(x,z,.56,1.95);
+
+}
+
+
+
+bench(-1.79,5.97);
+
+bench(1.78,-5.94);
+
+
+
+// Pots of autumn chrysanthemums.
+
+for(let i=0;i<16;i++) {
+
+  const s=i%2?1:-1;
+
+  const z=pick([-17.2,-7.2,-4.1,4.1,7.2,16.3])+range(-.34,.34);
+
+  const x=s*range(2.0,2.35);
+
+
+
+  cyl(staticWorld,x,.12,z,.14,.095,.24,0x916747,12);
+
+
+
+  for(let n=0;n<5;n++) {
+
+    const tx=x+range(-.12,.12);
+
+    const tz=z+range(-.13,.13);
+
+    const h=range(.37,.64);
+
+
+
+    rod(staticWorld,[x,.20,z],[tx,h,tz],.009,0x526947);
+
+    ball(staticWorld,tx,h,tz,.055,.047,.055,
+
+      pick([0xc3984e,0xe0c783,0xb77a62,0xe3d8b5]));
+
+  }
+
+}
+
+
+
+// A parked bicycle.
+
+function bicycle(x,z) {
+
+  const p=group(staticWorld,x,0,z);
+
+
+
+  for(const off of [-.59,.59]) {
+
+    const wheel=new THREE.Mesh(
+
+      new THREE.TorusGeometry(.32,.032,6,25),
+
+      mat(0x343632)
+
+    );
+
+
+
+    wheel.rotation.y=PI/2;
+
+    wheel.position.set(0,.34,off);
+
+    p.add(wheel);
+
+
+
+    for(let i=0;i<8;i++) {
+
+      const a=i*PI/4;
+
+      rod(p,[0,.34,off],[0,.34+.30*Math.cos(a),off+.30*Math.sin(a)],
+
+        .006,0x919187);
+
+    }
+
+  }
+
+
+
+  const pts=[
+
+    [[0,.34,-.59],[0,.34,0]],
+
+    [[0,.34,-.59],[0,.87,-.21]],
+
+    [[0,.87,-.21],[0,.34,0]],
+
+    [[0,.34,0],[0,.8,.42]],
+
+    [[0,.87,-.21],[0,.8,.42]],
+
+    [[0,.34,.59],[0,1.05,.35]]
+
+  ];
+
+
+
+  for(const pair of pts) rod(p,pair[0],pair[1],.027,0x47695e);
+
+
+
+  box(p,0,.91,-.21,.19,.06,.29,0x3b352c);
+
+  rod(p,[-.22,1.05,.35],[.22,1.05,.35],.025,0x6f756d);
+
+  block(x,z,.5,1.90);
+
+}
+
+
+
+bicycle(-2.05,-6.0);
+
+
+
+// Gathering table.
+
+const gathering=new V(.06,0,-17.63);
+
+
+
+box(staticWorld,0,.59,-17.66,2.25,.105,1.17,0x93613f);
+
+box(staticWorld,0,.65,-17.66,2.15,.012,1.08,0xbd8f57);
+
+
+
+for(let x of [-.95,.95]) {
+
+  for(let z of [-18.07,-17.23]) {
+
+    box(staticWorld,x,.29,z,.09,.58,.09,0x684a32);
+
+  }
+
+}
+
+
+
+block(0,-17.66,2.25,1.17);
+
+
+
+for(let x of [-.7,0,.7]) {
+
+  bowl(staticWorld,x,.66,-17.62);
+
+}
+
+
+
+kettle(staticWorld,.54,.66,-17.93);
+
+
+
+sign(staticWorld,"생신 축하드립니다!",0,2.11,-20.09,
+
+  3.65,.55,"#e4d4a7","#9e4536");
+
+
+
+for(let i=0;i<8;i++) {
+
+  const x=-2.2+i*.62;
+
+  const y=2.89-Math.sin(i/7*PI)*.27;
+
+
+
+  const bulb=new THREE.MeshStandardMaterial({
+
+    color:0xffe5ad,emissive:0xffc174,emissiveIntensity:.7
+
+  });
+
+
+
+  ball(staticWorld,x,y,-18.68,.065,.085,.065,bulb);
+
+}
+
+
+
+overheadWire([-2.5,3,-18.68],[2.5,3,-18.68],.63);
+
+
+
+const eveningLamp=new THREE.PointLight(0xffb96d,0,7,1.8);
+
+eveningLamp.position.set(0,2.54,-17.6);
+
+scene.add(eveningLamp);
+
+
+
+// ----------------------------------------------------------
+
+// 8. CHARACTER SYSTEM
+
+// ----------------------------------------------------------
+
+
+
+const peopleData=[
+
+  {
+
+    name:"Mi-young",
+
+    home:"mi",u:2.34,v:3.48,
+
+    jacket:0xb86148,pants:0x354757,hair:0x29231f,
+
+    style:"bob",
+
+    talk:"I know exactly where I put it. I just don’t know where that place is anymore.",
+
+    after:"You found it? Good. I was about to blame my little brother."
+
+  },
+
+  {
+
+    name:"Jun-seo",
+
+    home:"jun",u:2.4,v:3.62,
+
+    jacket:0x3c667e,pants:0x494b43,hair:0x282721,
+
+    style:"short",
+
+    talk:"I washed the lunchboxes earlier. Somebody left something by the basin.",
+
+    after:"I didn’t help because I was worried. I was already going that way."
+
+  },
+
+  {
+
+    name:"Hwa-jin",
+
+    home:"hwa",u:1.84,v:3.78,
+
+    jacket:0x73906d,pants:0x564b44,hair:0x32251e,
+
+    style:"pony",
+
+    talk:"Mum stitched the wrapping herself. Don’t let that blue cloth get dirty.",
+
+    after:"Next year we should start planning a little earlier. Yesterday, for example."
+
+  },
+
+  {
+
+    name:"Min-gyu",
+
+    home:"min",u:-1.8,v:3.9,
+
+    jacket:0xb18446,pants:0x43546b,hair:0x30271f,
+
+    style:"short",
+
+    talk:"I recorded everybody saying happy birthday. You can hear my mother telling me to turn it down.",
+
+    after:"I think that might be the best part of the recording."
+
+  },
+
+  {
+
+    name:"Ara",
+
+    home:"ara",u:1.91,v:4.34,
+
+    jacket:0x4b7777,pants:0x675647,hair:0x25221e,
+
+    style:"bob",
+
+    talk:"Photographs are funny. Nobody thinks the ordinary days are worth keeping until they’re gone.",
+
+    after:"I made a second print. You can keep that one."
+
+  },
+
+  {
+
+    name:"Mrs. Park",
+
+    home:"mi",u:3.52,v:4.78,
+
+    jacket:0x8c5350,pants:0x56473f,hair:0x342b23,
+
+    style:"pony",adult:true,
+
+    talk:"You’re all running around on empty stomachs. Have some rice first. The world can wait five minutes."
+
+  },
+
+  {
+
+    name:"Mr. Lee",
+
+    home:"min",u:2.52,v:5.05,
+
+    jacket:0x756c54,pants:0x4d4941,hair:0x463e33,
+
+    style:"short",adult:true,
+
+    talk:"That radio used to belong to my brother. Give it a tap on the side if the music disappears."
+
+  },
+
+  {
+
+    name:"Mrs. Oh",
+
+    home:"hwa",u:-2.17,v:4.14,
+
+    jacket:0x9a675d,pants:0x4e5346,hair:0x362e27,
+
+    style:"pony",adult:true,
+
+    talk:"Stand still a moment. Your sleeve is coming loose. There. Now you can go."
+
+  },
+
+  {
+
+    name:"Mrs. Han",
+
+    home:"shop",u:-.34,v:5.96,
+
+    jacket:0x87564b,pants:0x51483b,hair:0x54463b,
+
+    style:"bob",adult:true,
+
+    talk:"Here. Take a sweet. And tell the others this doesn’t mean they can all come asking for one."
+
+  }
+
+];
+
+
+
+function makePerson(d,pos) {
+
+  const root=group(scene,pos.x,pos.y,pos.z);
+
+  root.userData.dynamic=true;
+
+
+
+  const body=group(root);
+
+  const skin=0xc68f6c;
+
+
+
+  const legL=group(body,-.116,.72,0);
+
+  const legR=group(body,.116,.72,0);
+
+
+
+  for(const leg of [legL,legR]) {
+
+    box(leg,0,-.31,0,.177,.65,.22,d.pants);
+
+    box(leg,0,-.644,.043,.20,.12,.33,0x3d3b35);
+
+    box(leg,0,-.7,.052,.208,.037,.33,0xc2bba4);
+
+  }
+
+
+
+  box(body,0,1.005,0,.476,.60,.295,d.jacket);
+
+  box(body,0,1.03,.151,.036,.51,.018,0xd2c6a9);
+
+
+
+  for(let i=0;i<3;i++) {
+
+    ball(body,0,.88+i*.14,.171,.017,.017,.013,0x5b4b3c);
+
+  }
+
+
+
+  const armL=group(body,-.29,1.242,0);
+
+  const armR=group(body,.29,1.242,0);
+
+
+
+  for(const arm of [armL,armR]) {
+
+    box(arm,0,-.235,0,.14,.49,.19,d.jacket);
+
+    ball(arm,0,-.516,.005,.072,.093,.078,skin);
+
+  }
+
+
+
+  armL.rotation.z=-.12;
+
+  armR.rotation.z=.12;
+
+
+
+  cyl(body,0,1.325,0,.085,.093,.15,skin,12);
+
+
+
+  const head=group(body,0,1.525,.01);
+
+
+
+  ball(head,0,0,0,.197,.23,.183,skin);
+
+  ball(head,0,.087,-.026,.213,.189,.195,d.hair);
+
+
+
+  for(let s of [-1,1]) {
+
+    ball(head,s*.073,.007,.166,.017,.021,.011,0x302822);
+
+    ball(head,s*.192,-.02,.005,.033,.052,.027,skin);
+
+
+
+    box(head,s*.075,.054,.162,.066,.012,.014,d.hair);
+
+  }
+
+
+
+  ball(head,0,-.038,.18,.021,.027,.019,0xb77c60);
+
+  box(head,0,-.088,.162,.071,.012,.015,0x764839);
+
+
+
+  if(d.style==="bob") {
+
+    for(const s of [-1,1]) {
+
+      ball(head,s*.172,-.018,-.038,.056,.19,.139,d.hair);
+
+    }
+
+    ball(head,0,-.078,-.11,.194,.167,.119,d.hair);
+
+  }
+
+
+
+  if(d.style==="pony") {
+
+    ball(head,0,.023,-.197,.105,.169,.11,d.hair);
+
+    ball(head,0,-.165,-.235,.078,.161,.072,d.hair);
+
+    ball(head,0,-.053,-.208,.09,.033,.076,0x9a4d43);
+
+  }
+
+
+
+  if(d.adult) {
+
+    root.scale.setScalar(1.02);
+
+
+
+    for(let s of [-1,1]) {
+
+      box(body,s*.14,.98,.159,.017,.49,.014,0xd4bba1);
+
+    }
+
+  }
+
+
+
+  if(d.name==="Jun-seo") {
+
+    for(const arm of [armL,armR]) {
+
+      box(arm,0,-.22,.099,.035,.40,.015,0xdddfd1);
+
+    }
+
+    armR.rotation.x=-.47;
+
+  }
+
+
+
+  if(d.name==="Min-gyu") {
+
+    armR.rotation.x=-.87;
+
+    armL.rotation.x=-.47;
+
+  }
+
+
+
+  if(d.name==="Mrs. Oh") {
+
+    armL.rotation.x=-.77;
+
+    armR.rotation.x=-.73;
+
+  }
+
+
+
+  const actor={
+
+    d,root,body,head,armL,armR,legL,legR,
+
+    homePos:pos.clone(),phase:range(0,PI*2),
+
+    baseRot:0,walking:false,
+
+    target:null
+
+  };
+
+
+
+  actors.push(actor);
+
+  return actor;
+
+}
+
+
+
+for(const d of peopleData) {
+
+  const h=homeById(d.home);
+
+  const a=makePerson(d,world(h,d.u,d.v));
+
+  a.root.rotation.y=-h.side*PI/2;
+
+  a.baseRot=a.root.rotation.y;
+
+}
+
+
+
+// A neighbor carrying groceries along a short route.
+
+const walker=makePerson({
+
+  name:"Mrs. Song",
+
+  jacket:0x795b75,pants:0x4d534b,hair:0x3d3027,
+
+  style:"pony",adult:true,
+
+  talk:"All this secrecy! If you’re planning something, at least make sure there’s enough food."
+
+},new V(-.92,0,-3));
+
+
+
+walker.patrol=true;
+
+
+
+box(walker.armR,0,-.72,.04,.29,.33,.21,0xb58b59);
+
+rod(walker.armR,[-.1,-.55,.04],[-.1,-.39,.04],.012,0x805d37);
+
+rod(walker.armR,[.1,-.55,.04],[.1,-.39,.04],.012,0x805d37);
+
+
+
+// ----------------------------------------------------------
+
+// 9. STORY, INTERACTIONS AND OBJECTS
+
+// ----------------------------------------------------------
+
+
+
+let stage=0;
+
+let finished=false;
+
+let mode="opening";
+
+let previousMode="play";
+
+let marker=false;
+
+let gameTime=0;
+
+let dusk=0;
+
+let hintLevel=0;
+
+let started=false;
+
+let closest=null;
+
+
+
+const conversations=new Set();
+
+const observations=new Set();
+
+const clues=[];
+
+const items=[];
+
+
+
+const story=[
+
+  {
+
+    title:"A note left in a hurry",
+
+    objective:"Look for Mi-young’s handwritten note.",
+
+    hint:[
+
+      "Start where schoolbooks, dishes and homework compete for space.",
+
+      "Look down at the low table in Mi-young’s room.",
+
+      "The cream-colored sheet is beside the bowls on the table."
+
+    ],
+
+    item:"Handwritten note",
+
+    entry:"A little blue bird is waiting where everyone washes their hands. Follow the water.",
+
+    description:"The paper has been torn from the back of a school notebook."
+
+  },
+
+  {
+
+    title:"The bird by the water",
+
+    objective:"Find the little blue bird outside.",
+
+    hint:[
+
+      "It might be somewhere the whole street shares.",
+
+      "Look for the outdoor tap near the downstairs home.",
+
+      "Check the edge of the blue basin opposite Mi-young’s home."
+
+    ],
+
+    item:"Blue paper bird",
+
+    entry:"Someone drew three sweets and wrote: Where one hundred won buys a little happiness.",
+
+    description:"Folded from an old exercise book. The wings have been carefully pressed flat."
+
+  },
+
+  {
+
+    title:"Something sweet",
+
+    objective:"Follow the message to the corner shop.",
+
+    hint:[
+
+      "Who knows every child’s favorite snack?",
+
+      "Follow the alley toward the striped awning.",
+
+      "Examine the ledger on the shop counter, beside the candy jars."
+
+    ],
+
+    item:"Old shop receipt",
+
+    entry:"Five sweets, five friends. On the back: The girl who catches yesterday has the rest.",
+
+    description:"The receipt has been saved since the summer. Five fingerprints in red ink decorate its edge."
+
+  },
+
+  {
+
+    title:"Catching yesterday",
+
+    objective:"Find the keepsake at a friend’s home.",
+
+    hint:[
+
+      "What can hold a moment still?",
+
+      "A friend has photographs drying in her room.",
+
+      "Enter Ara’s home across from the shop. Check the blue cloth beside her camera."
+
+    ],
+
+    item:"Blue keepsake bundle",
+
+    entry:"The letters, cassette and photographs are safe. Bring them to the low table at the end of the alley.",
+
+    description:"Five neatly folded letters are tied together with blue cotton cloth."
+
+  },
+
+  {
+
+    title:"Before dinner",
+
+    objective:"Bring the recovered bundle to the gathering table.",
+
+    hint:[
+
+      "Everyone agreed to meet outside.",
+
+      "Look for the hand-painted birthday banner.",
+
+      "Go to the table at the far end of the alley, past the shop."
+
+    ],
+
+    item:"Birthday surprise",
+
+    entry:"Nobody had to be told twice to stay for dinner.",
+
+    description:"A small surprise, prepared by the entire street."
+
+  }
+
+];
+
+
+
+const questObjects=[];
+
+
+
+function interactive(pos,label,action,opts={}) {
+
+  const obj={
+
+    pos:pos.clone(),label,action,
+
+    radius:opts.radius||2.05,
+
+    home:opts.home||null,
+
+    actor:opts.actor||null,
+
+    priority:opts.priority||0,
+
+    active:opts.active||(()=>true)
+
+  };
+
+
+
+  interactables.push(obj);
+
+  return obj;
+
+}
+
+
+
+function quest(n,pos,model,label,home=null) {
+
+  const q=interactive(pos,label,()=>{
+
+    if(finished) {
+
+      dialogue("A familiar place","You have a feeling you’ll remember this evening for a long time.");
+
+      return;
+
+    }
+
+
+
+    if(stage!==n) {
+
+      const lines=[
+
+        "The little paper bird has a few water stains.",
+
+        "Someone has tucked a folded sheet inside.",
+
+        "The ledger is full of small names and smaller amounts.",
+
+        "Ara has put a very tidy knot in the cloth.",
+
+        "There are already too many bowls for this table."
+
+      ];
+
+
+
+      dialogue("A closer look",lines[n],"Observation");
+
+      return;
+
+    }
+
+
+
+    const found=story[n];
+
+    clues.push(found.entry);
+
+    items.push(found.item);
+
+
+
+    if(n<4 && model) model.visible=false;
+
+
+
+    stage++;
+
+    hintLevel=0;
+
+    sound.collect();
+
+
+
+    if(n===4) {
+
+      beginEnding();
+
+      return;
+
+    }
+
+
+
+    dialogue(
+
+      found.item,
+
+      found.entry,
+
+      "Keepsake "+(n+1)+" / 5",
+
+      found.description,
+
+      n
+
+    );
+
+  },{
+
+    home,radius:2.28,priority:3,
+
+    active:()=>n>=stage || n===4
+
+  });
+
+
+
+  questObjects[n]=q;
+
+}
+
+
+
+const mi=homeById("mi");
+
+const shop=homeById("shop");
+
+const ara=homeById("ara");
+
+
+
+// Handwritten opening note.
+
+const noteModel=group(mi.room,.02,.408,4.39);
+
+box(noteModel,0,0,0,.39,.015,.29,0xf2e6bf);
+
+
+
+const noteArt=sign(noteModel,["미영아!","수돗가로 와"],0,.011,0,.36,.265,
+
+  "#f0e4bf","#67513a");
+
+noteArt.rotation.x=-PI/2;
+
+
+
+noteModel.rotation.y=-.16;
+
+
+
+quest(0,world(mi,.02,4.39,.47),noteModel,"Read the handwritten note",mi);
+
+
+
+// Folded blue bird at the water tap.
+
+const bird=group(scene,1.49,.58,8.65);
+
+
+
+for(const s of [-1,1]) {
+
+  const wing=box(bird,s*.08,.03,0,.20,.015,.18,0x5b89a1);
+
+  wing.rotation.z=s*.41;
+
+  wing.rotation.y=s*.3;
+
+}
+
+
+
+const birdBody=cyl(bird,0,.016,0,.025,.074,.16,0x739eb3,4);
+
+birdBody.rotation.x=PI/2;
+
+
+
+rod(bird,[0,.03,.05],[0,.15,.13],.018,0x638ea5);
+
+
+
+quest(1,new V(1.49,.61,8.65),bird,"Inspect the folded blue bird");
+
+
+
+// Shop ledger.
+
+const ledger=group(shop.room,.02,1.036,4.67);
+
+
+
+box(ledger,0,0,0,.53,.053,.37,0x875d3d);
+
+box(ledger,0,.031,0,.47,.016,.325,0xe0d7b8);
+
+
+
+for(let i=0;i<7;i++) {
+
+  box(ledger,0,.041,-.13+i*.041,.42,.003,.005,0x91856f);
+
+}
+
+
+
+box(ledger,-.14,.047,0,.005,.003,.31,0xb96450);
+
+
+
+quest(2,world(shop,.02,4.67,1.08),ledger,
+
+  "Examine the shop ledger",shop);
+
+
+
+// Blue wrapping cloth at Ara’s table.
+
+const bundle=group(ara.room,.36,.49,4.63);
+
+
+
+box(bundle,0,.035,0,.48,.19,.37,0x466f86);
+
+box(bundle,0,.14,0,.11,.025,.39,0x7b9daf);
+
+box(bundle,0,.143,0,.49,.026,.098,0x7b9daf);
+
+
+
+for(let s of [-1,1]) {
+
+  const knot=ball(bundle,s*.083,.194,0,.12,.053,.068,0x527f95);
+
+  knot.rotation.z=s*.38;
+
+}
+
+
+
+box(bundle,0,.115,.182,.28,.057,.016,0xe7dbc0);
+
+
+
+quest(3,world(ara,.36,4.63,.66),bundle,
+
+  "Untie the blue wrapping cloth",ara);
+
+
+
+quest(4,new V(0,.84,-17.65),null,
+
+  "Set down the keepsake bundle");
+
+
+
+// Optional conversations.
+
+for(const a of actors) {
+
+  interactive(
+
+    a.root.position.clone().add(new V(0,1.26,0)),
+
+    "Talk to "+a.d.name,
+
+    ()=>{
+
+      conversations.add(a.d.name);
+
+
+
+      let line=stage>=4 && a.d.after ? a.d.after : a.d.talk;
+
+
+
+      if(finished) {
+
+        line=a.d.name==="Mrs. Han"
+
+          ? "Take some noodles home. And bring the bowl back tomorrow."
+
+          : "There’s room here. Move your bowl over a little.";
+
+      }
+
+
+
+      dialogue(a.d.name,line,"A neighborhood conversation");
+
+      sound.voice();
+
+    },
+
+    {
+
+      actor:a,
+
+      home:a.d.home?homeById(a.d.home):null,
+
+      priority:1,radius:2.24
+
+    }
+
+  );
+
+}
+
+
+
+function observation(id,h,u,v,y,label,text) {
+
+  interactive(world(h,u,v,y),label,()=>{
+
+    observations.add(id);
+
+    dialogue(label,text,"Something ordinary");
+
+    sound.paper();
+
+  },{home:h,radius:1.90});
+
+}
+
+
+
+observation("tv",mi,2.05,6.15,.91,
+
+  "Watch the television",
+
+  "The picture is a little fuzzy. A family on the screen is arguing about dinner. In the next room, another family is doing much the same.");
+
+
+
+observation("blankets",mi,-3.28,5.84,.7,
+
+  "Look at the folded bedding",
+
+  "Five blankets, three pillows and an argument every winter about who gets the thick one.");
+
+
+
+observation("lunch",homeById("jun"),-.56,4.30,.51,
+
+  "Inspect the metal lunchbox",
+
+  "A tiny dent in the lid. Someone has scratched a name beside it so it won’t get mixed up at school.");
+
+
+
+observation("sewing",homeById("hwa"),-.75,4.74,.77,
+
+  "Examine the sewing machine",
+
+  "A piece of blue cotton remains under the needle. The thread is exactly the color of the wrapping cloth.");
+
+
+
+observation("radio",homeById("min"),.31,4.55,.61,
+
+  "Listen to the cassette player",
+
+  "Five attempts at the birthday song. On the last one, everybody starts laughing before they reach the second line.");
+
+
+
+observation("photos",ara,-.39,4.63,.56,
+
+  "Inspect the film camera",
+
+  "Only two exposures left. Ara has written a reminder on the case: Save one for everybody together.");
+
+
+
+observation("shopboard",shop,.13,6.84,1.84,
+
+  "Read the price board",
+
+  "The handwriting is careful and slightly crooked. The price of sweets has been rubbed out and rewritten twice.");
+
+
+
+interactive(new V(-1.79,.52,5.97),"Pause beside the bench",()=>{
+
+  observations.add("bench");
+
+
+
+  dialogue("The neighborhood bench",
+
+    "Two women were sitting here earlier, peeling garlic and discussing the entire street’s business. A few papery skins remain.",
+
+    "Something ordinary");
+
+});
+
+
+
+interactive(new V(-2.05,.78,-6),"Examine the bicycle",()=>{
+
+  observations.add("bike");
+
+  sound.bell();
+
+
+
+  dialogue("A borrowed bicycle",
+
+    "Nobody is quite sure whose bicycle this is anymore. Everybody knows where to put it back.",
+
+    "Something ordinary");
+
+});
+
+
+
+// ----------------------------------------------------------
+
+// 10. PROCEDURAL AUDIO
+
+// ----------------------------------------------------------
+
+
+
+class NeighborhoodSound {
+
+  constructor() {
+
+    this.ctx=null;
+
+    this.enabled=true;
+
+    this.nextEvent=0;
+
+    this.nextMusic=0;
+
+    this.musicIndex=0;
+
+    this.lastStep=0;
+
+  }
+
+
+
+  start() {
+
+    if(!this.ctx) {
+
+      const Audio=window.AudioContext||window.webkitAudioContext;
+
+      if(!Audio) return;
+
+
+
+      this.ctx=new Audio();
+
+      this.master=this.ctx.createGain();
+
+      this.master.gain.value=.28;
+
+      this.master.connect(this.ctx.destination);
+
+
+
+      // A filtered, low-level street noise bed.
+
+      const len=this.ctx.sampleRate*3;
+
+      const buffer=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+
+      const data=buffer.getChannelData(0);
+
+
+
+      let previous=0;
+
+      for(let i=0;i<len;i++) {
+
+        previous=.972*previous+.028*(Math.random()*2-1);
+
+        data[i]=previous;
+
+      }
+
+
+
+      const source=this.ctx.createBufferSource();
+
+      source.buffer=buffer;
+
+      source.loop=true;
+
+
+
+      const filter=this.ctx.createBiquadFilter();
+
+      filter.type="lowpass";
+
+      filter.frequency.value=690;
+
+
+
+      const gain=this.ctx.createGain();
+
+      gain.gain.value=.23;
+
+
+
+      source.connect(filter);
+
+      filter.connect(gain);
+
+      gain.connect(this.master);
+
+      source.start();
+
+    }
+
+
+
+    this.ctx.resume().catch(()=>{});
+
+  }
+
+
+
+  tone(freq,duration,volume=.14,type="sine",delay=0,end=null) {
+
+    if(!this.ctx||!this.enabled) return;
+
+
+
+    const t=this.ctx.currentTime+delay;
+
+    const o=this.ctx.createOscillator();
+
+    const g=this.ctx.createGain();
+
+
+
+    o.type=type;
+
+    o.frequency.setValueAtTime(freq,t);
+
+
+
+    if(end) o.frequency.exponentialRampToValueAtTime(end,t+duration);
+
+
+
+    g.gain.setValueAtTime(.0001,t);
+
+    g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t+.012);
+
+    g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+
+
+
+    o.connect(g);
+
+    g.connect(this.master);
+
+    o.start(t);
+
+    o.stop(t+duration+.02);
+
+  }
+
+
+
+  rustle(duration=.11,volume=.11,frequency=1000) {
+
+    if(!this.ctx||!this.enabled) return;
+
+
+
+    const len=Math.floor(this.ctx.sampleRate*duration);
+
+    const b=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
+
+    const data=b.getChannelData(0);
+
+
+
+    for(let i=0;i<len;i++) {
+
+      data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+
+    }
+
+
+
+    const s=this.ctx.createBufferSource();
+
+    s.buffer=b;
+
+
+
+    const f=this.ctx.createBiquadFilter();
+
+    f.type="lowpass";
+
+    f.frequency.value=frequency;
+
+
+
+    const g=this.ctx.createGain();
+
+    g.gain.value=volume;
+
+
+
+    s.connect(f);
+
+    f.connect(g);
+
+    g.connect(this.master);
+
+    s.start();
+
+  }
+
+
+
+  step(inside) {
+
+    this.tone(inside?106:81,.095,.12,"sine",0,54);
+
+    this.rustle(.12,inside?.065:.12,inside?500:1200);
+
+  }
+
+
+
+  paper() {
+
+    this.rustle(.23,.11,2400);
+
+  }
+
+
+
+  collect() {
+
+    this.paper();
+
+    this.tone(392,.24,.15);
+
+    this.tone(494,.34,.12,"sine",.12);
+
+    this.tone(587,.48,.095,"sine",.24);
+
+  }
+
+
+
+  bell() {
+
+    this.tone(1520,.62,.19);
+
+    this.tone(2040,.4,.065,"sine",.012);
+
+    this.tone(1520,.55,.13,"sine",.17);
+
+  }
+
+
+
+  voice() {
+
+    for(let i=0;i<3;i++) {
+
+      this.tone(170+Math.random()*65,.12,.036,
+
+        "triangle",i*.12,130+Math.random()*50);
+
+    }
+
+  }
+
+
+
+  toggle() {
+
+    this.enabled=!this.enabled;
+
+    if(this.master) this.master.gain.value=this.enabled?.28:0;
+
+    $("audioToggle").textContent="Sound: "+(this.enabled?"on":"off");
+
+  }
+
+
+
+  update(t,h) {
+
+    if(!this.ctx||!this.enabled) return;
+
+
+
+    if(t>this.nextEvent) {
+
+      this.nextEvent=t+5+Math.random()*10;
+
+      const n=Math.random();
+
+
+
+      if(n<.24) {
+
+        this.bell();
+
+      } else if(n<.48) {
+
+        for(let i=0;i<3;i++) {
+
+          this.tone(950+Math.random()*570,.16,.042,
+
+            "sine",i*.17);
+
+        }
+
+      } else if(n<.73) {
+
+        // Distant dog-like double call.
+
+        this.tone(280,.16,.055,"triangle",0,114);
+
+        this.tone(310,.19,.047,"triangle",.28,124);
+
+      } else {
+
+        this.voice();
+
+      }
+
+    }
+
+
+
+    if(h && ["mi","min","jun"].includes(h.id) && t>this.nextMusic) {
+
+      this.nextMusic=t+.36;
+
+
+
+      const notes=[220,277,330,369,330,277,247,220,185,220,247,277];
+
+      const n=notes[this.musicIndex++%notes.length];
+
+
+
+      this.tone(n,.28,.028,"triangle");
+
+      this.tone(n*1.5,.16,.009,"sine");
+
+    }
+
+  }
+
+}
+
+
+
+const sound=new NeighborhoodSound();
+
+
+
+// ----------------------------------------------------------
+
+// 11. PLAYER MOVEMENT AND COLLISION
+
+// ----------------------------------------------------------
+
+
+
+const player={
+
+  pos:world(mi,0,2.58),
+
+  yaw:PI/2,
+
+  pitch:-.27,
+
+  stepPhase:0,
+
+  bob:0,
+
+  height:1.58
+
+};
+
+
+
+const keys={};
+
+let currentHome=mi;
+
+
+
+function houseAt(x,z) {
+
+  for(const h of homes) {
+
+    const a=local(h,x,z);
+
+
+
+    if(a.v>0 && a.v<7.0 && Math.abs(a.u)<4.9) {
+
+      return h;
+
+    }
+
+  }
+
+  return null;
+
+}
+
+
+
+function groundHeight(x,z) {
+
+  const h=houseAt(x,z);
+
+
+
+  if(h && h.floor<0) {
+
+    const v=local(h,x,z).v;
+
+    return h.floor*clamp(v/1.44,0,1);
+
+  }
+
+
+
+  return h?h.floor:0;
+
+}
+
+
+
+function canStand(x,z) {
+
+  const radius=.185;
+
+
+
+  if(z<-19.85||z>19.78) return false;
+
+
+
+  let valid=Math.abs(x)<2.42;
+
+
+
+  if(!valid) {
+
+    for(const h of homes) {
+
+      const a=local(h,x,z);
+
+
+
+      if(a.v<-.31 || a.v>6.71 || Math.abs(a.u)>4.63) continue;
+
+
+
+      if(a.v<.34) {
+
+        if(Math.abs(a.u)<h.doorHalf-radius) valid=true;
+
+      } else {
+
+        valid=true;
+
+      }
+
+    }
+
+  }
+
+
+
+  if(!valid) return false;
+
+
+
+  // Open gate leaves project slightly into the alley.
+
+  for(const h of homes) {
+
+    const a=local(h,x,z);
+
+
+
+    if(h.type!=="shop"&&a.v>-.97&&a.v<.20&&
+
+      Math.abs(Math.abs(a.u)-(h.doorHalf+.09))<.15) {
+
+      return false;
+
+    }
+
+  }
+
+
+
+  for(const b of solidAreas) {
+
+    const nx=clamp(x,b.minX,b.maxX);
+
+    const nz=clamp(z,b.minZ,b.maxZ);
+
+
+
+    if((x-nx)**2+(z-nz)**2<radius*radius) return false;
+
+  }
+
+
+
+  return true;
+
+}
+
+
+
+function updatePlayer(dt) {
+
+  let x=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+
+  let z=(keys.KeyW?1:0)-(keys.KeyS?1:0);
+
+
+
+  const length=Math.hypot(x,z);
+
+
+
+  if(length>0) {
+
+    x/=length;
+
+    z/=length;
+
+
+
+    const speed=2.27*dt;
+
+    const dx=(Math.cos(player.yaw)*x-Math.sin(player.yaw)*z)*speed;
+
+    const dz=(-Math.sin(player.yaw)*x-Math.cos(player.yaw)*z)*speed;
+
+
+
+    const oldX=player.pos.x;
+
+    const oldZ=player.pos.z;
+
+
+
+    if(canStand(oldX+dx,oldZ)) player.pos.x+=dx;
+
+    if(canStand(player.pos.x,oldZ+dz)) player.pos.z+=dz;
+
+
+
+    const moved=Math.hypot(
+
+      player.pos.x-oldX,
+
+      player.pos.z-oldZ
+
+    );
+
+
+
+    if(moved>.0001) {
+
+      player.stepPhase+=moved*6.1;
+
+      player.bob=Math.sin(player.stepPhase)*.022;
+
+
+
+      if(gameTime-sound.lastStep>.378) {
+
+        sound.step(!!currentHome);
+
+        sound.lastStep=gameTime;
+
+      }
+
+    }
+
+  } else {
+
+    player.bob=lerp(player.bob,0,dt*9);
+
+  }
+
+
+
+  currentHome=houseAt(player.pos.x,player.pos.z);
+
+
+
+  const target=groundHeight(player.pos.x,player.pos.z);
+
+  player.pos.y=lerp(player.pos.y,target,Math.min(1,dt*14));
+
+
+
+  camera.position.set(
+
+    player.pos.x,
+
+    player.pos.y+player.height+player.bob,
+
+    player.pos.z
+
+  );
+
+
+
+  camera.rotation.order="YXZ";
+
+  camera.rotation.y=player.yaw;
+
+  camera.rotation.x=player.pitch;
+
+  camera.rotation.z=0;
+
+  camera.updateMatrixWorld();
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 12. INTERACTION SELECTION
+
+// ----------------------------------------------------------
+
+
+
+function interactionVisible(o) {
+
+  if(!o.active()) return false;
+
+
+
+  if(o.actor) {
+
+    o.pos.copy(o.actor.root.position);
+
+    o.pos.y+=1.24;
+
+  }
+
+
+
+  if(o.home && !finished) {
+
+    if(currentHome!==o.home) {
+
+      const a=local(o.home,player.pos.x,player.pos.z);
+
+
+
+      if(a.v<-.58 || Math.abs(a.u)>o.home.doorHalf) return false;
+
+    }
+
+  } else if(currentHome&&!o.actor) {
+
+    const a=local(currentHome,player.pos.x,player.pos.z);
+
+
+
+    if(a.v>.65) return false;
+
+  }
+
+
+
+  return true;
+
+}
+
+
+
+function chooseInteraction() {
+
+  let best=null;
+
+  let score=-Infinity;
+
+  const forward=new V();
+
+  camera.getWorldDirection(forward);
+
+
+
+  for(const o of interactables) {
+
+    if(!interactionVisible(o)) continue;
+
+
+
+    const delta=o.pos.clone().sub(camera.position);
+
+    const d=delta.length();
+
+
+
+    if(d>o.radius) continue;
+
+
+
+    const dot=forward.dot(delta.normalize());
+
+
+
+    if(dot<.49) continue;
+
+
+
+    const priority=o===questObjects[stage]?2:o.priority*.13;
+
+    const s=dot*3-d*.50+priority;
+
+
+
+    if(s>score) {
+
+      score=s;
+
+      best=o;
+
+    }
+
+  }
+
+
+
+  closest=best;
+
+
+
+  $("prompt").classList.toggle("hidden",!best);
+
+
+
+  if(best) {
+
+    $("prompt").innerHTML='<span class="key">E</span>'+best.label;
+
+  }
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 13. JOURNAL, INSPECTION ART AND DIALOGUE
+
+// ----------------------------------------------------------
+
+
+
+let toastTimer=0;
+
+
+
+function toast(text,duration=3.6) {
+
+  $("toast").textContent=text;
+
+  $("toast").style.opacity=1;
+
+  toastTimer=duration;
+
+}
+
+
+
+function drawItem(n) {
+
+  const canvas=$("itemDrawing");
+
+  const c=canvas.getContext("2d");
+
+
+
+  canvas.classList.remove("hidden");
+
+
+
+  c.clearRect(0,0,800,256);
+
+  c.fillStyle="#e6d9b9";
+
+  c.fillRect(0,0,800,256);
+
+  c.save();
+
+
+
+  c.translate(400,128);
+
+  c.rotate(-.046);
+
+
+
+  if(n===0) {
+
+    c.fillStyle="#f6eccf";
+
+    c.fillRect(-191,-101,382,202);
+
+
+
+    c.strokeStyle="#a4a185";
+
+    c.lineWidth=1;
+
+
+
+    for(let y=-70;y<94;y+=28) {
+
+      c.beginPath();
+
+      c.moveTo(-170,y);
+
+      c.lineTo(170,y);
+
+      c.stroke();
+
+    }
+
+
+
+    c.fillStyle="#514333";
+
+    c.textAlign="center";
+
+    c.font='28px "Malgun Gothic",sans-serif';
+
+    c.fillText("미영아!",0,-40);
+
+    c.fillText("수돗가에서 만나!",0,10);
+
+    c.font='21px Georgia';
+
+    c.fillText("— 1988. 10.",40,65);
+
+  }
+
+
+
+  if(n===1) {
+
+    const triangle=(points,color)=>{
+
+      c.beginPath();
+
+      points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+
+      c.closePath();
+
+      c.fillStyle=color;
+
+      c.fill();
+
+      c.strokeStyle="#31536b";
+
+      c.lineWidth=2;
+
+      c.stroke();
+
+    };
+
+
+
+    triangle([[-190,-72],[7,64],[3,-9]],"#6e98af");
+
+    triangle([[190,-72],[7,64],[3,-9]],"#84a7bb");
+
+    triangle([[-60,8],[54,-24],[6,76]],"#477992");
+
+    triangle([[27,-12],[78,-81],[89,-40]],"#56849a");
+
+    triangle([[78,-81],[139,-55],[89,-40]],"#7a9fb2");
+
+  }
+
+
+
+  if(n===2) {
+
+    c.fillStyle="#f3e7c8";
+
+    c.fillRect(-159,-109,318,218);
+
+
+
+    c.textAlign="center";
+
+    c.fillStyle="#4a3c2b";
+
+    c.font='bold 28px "Malgun Gothic",sans-serif';
+
+    c.fillText("한복상회",0,-65);
+
+
+
+    c.font='22px "Malgun Gothic",sans-serif';
+
+    c.fillText("사탕   5개",0,-14);
+
+    c.fillText("합계   250원",0,22);
+
+
+
+    c.strokeStyle="#785e41";
+
+    c.beginPath();
+
+    c.moveTo(-125,38);
+
+    c.lineTo(125,38);
+
+    c.stroke();
+
+
+
+    for(let i=0;i<5;i++) {
+
+      c.fillStyle="#ad5648";
+
+      c.beginPath();
+
+      c.ellipse(-80+i*40,73,10,15,i*.3,0,PI*2);
+
+      c.fill();
+
+    }
+
+  }
+
+
+
+  if(n===3) {
+
+    c.fillStyle="#537a90";
+
+    c.fillRect(-171,-77,342,154);
+
+
+
+    c.fillStyle="#e7d9ba";
+
+    c.fillRect(-125,-56,250,96);
+
+
+
+    c.fillStyle="#7798a9";
+
+    c.fillRect(-171,-13,342,38);
+
+    c.fillRect(-20,-77,40,154);
+
+
+
+    for(let s of [-1,1]) {
+
+      c.fillStyle="#4b7087";
+
+      c.beginPath();
+
+      c.ellipse(s*46,-13,54,26,s*.3,0,2*PI);
+
+      c.fill();
+
+    }
+
+
+
+    c.fillStyle="#8baab8";
+
+    c.beginPath();
+
+    c.arc(0,-8,27,0,PI*2);
+
+    c.fill();
+
+  }
+
+
+
+  c.restore();
+
+}
+
+
+
+function dialogue(speaker,text,type="Conversation",note="",drawing=-1) {
+
+  $("speaker").textContent=speaker;
+
+  $("dialogueType").textContent=type;
+
+  $("dialogueText").textContent=text;
+
+  $("dialogueNote").textContent=note;
+
+
+
+  $("itemDrawing").classList.add("hidden");
+
+
+
+  if(drawing>=0) drawItem(drawing);
+
+
+
+  setMode("dialogue");
+
+}
+
+
+
+function updateJournal() {
+
+  const el=$("entries");
+
+  el.innerHTML="";
+
+
+
+  for(let i=0;i<story.length;i++) {
+
+    const line=document.createElement("div");
+
+
+
+    line.className="entry"+(i===stage?" current":"");
+
+
+
+    if(i<stage) {
+
+      line.innerHTML="<b>✓ "+story[i].title+"</b><br>"+story[i].entry;
+
+    } else if(i===stage) {
+
+      line.innerHTML="<b>"+(i+1)+". "+story[i].title+
+
+        "</b><br>"+story[i].objective;
+
+    } else {
+
+      line.innerHTML="<span class='small'>"+(i+1)+". — — —</span>";
+
+    }
+
+
+
+    el.appendChild(line);
+
+  }
+
+
+
+  $("inventory").textContent=items.length
+
+    ? "Collected: "+items.join(" · ")
+
+    : "Your pockets are still empty.";
+
+
+
+  $("hintText").textContent=stage>=5
+
+    ? "All five steps completed."
+
+    : hintLevel
+
+      ? story[stage].hint[hintLevel-1]
+
+      : "A little thinking might save a long walk.";
+
+
+
+  $("hintButton").disabled=stage>=5;
+
+  $("markerButton").textContent="Direction: "+(marker?"on":"off");
+
+}
+
+
+
+function showHint(inJournal=false) {
+
+  if(stage>=5) return;
+
+
+
+  hintLevel=Math.min(3,hintLevel+1);
+
+
+
+  if(inJournal) updateJournal();
+
+  else toast(story[stage].hint[hintLevel-1],6);
+
+}
+
+
+
+function openJournal() {
+
+  previousMode=mode;
+
+  updateJournal();
+
+  sound.paper();
+
+  setMode("journal");
+
+}
+
+
+
+function updateMarker() {
+
+  const show=marker&&stage<5&&mode==="play";
+
+
+
+  $("direction").classList.toggle("hidden",!show);
+
+
+
+  if(!show) return;
+
+
+
+  const target=questObjects[stage].pos;
+
+  const delta=target.clone().sub(camera.position);
+
+
+
+  const desiredYaw=Math.atan2(-delta.x,-delta.z);
+
+  let angle=player.yaw-desiredYaw;
+
+
+
+  angle=Math.atan2(Math.sin(angle),Math.cos(angle));
+
+
+
+  $("arrow").style.transform=`rotate(${angle}rad)`;
+
+  $("distance").textContent=Math.round(Math.hypot(delta.x,delta.z))+" m";
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 14. SCREENS AND POINTER LOCK
+
+// ----------------------------------------------------------
+
+
+
+function setMode(next) {
+
+  mode=next;
+
+
+
+  for(const id of ["opening","pause","journal","dialogue","ending"]) {
+
+    $(id).classList.toggle("hidden",id!==next);
+
+  }
+
+
+
+  $("hud").classList.toggle("hidden",next!=="play");
+
+
+
+  for(const k in keys) keys[k]=false;
+
+
+
+  if(next!=="play"&&document.pointerLockElement) {
+
+    document.exitPointerLock();
+
+  }
+
+
+
+  if(next==="pause") {
+
+    $("pauseObjective").textContent=stage<5
+
+      ? story[stage].objective
+
+      : "The birthday surprise is complete.";
+
+  }
+
+}
+
+
+
+function resumeGame() {
+
+  setMode("play");
+
+  sound.start();
+
+
+
+  try {
+
+    const result=renderer.domElement.requestPointerLock();
+
+    if(result&&result.catch) result.catch(()=>{});
+
+  } catch(e) {}
+
+}
+
+
+
+$("begin").onclick=()=>{
+
+  started=true;
+
+  resumeGame();
+
+  toast("Mi-young’s room. There should be a note somewhere…",5);
+
+};
+
+
+
+$("resume").onclick=resumeGame;
+
+$("pauseJournal").onclick=openJournal;
+
+$("audioToggle").onclick=()=>sound.toggle();
+
+
+
+$("closeJournal").onclick=()=>{
+
+  if(previousMode==="pause") setMode("pause");
+
+  else resumeGame();
+
+};
+
+
+
+$("closeDialogue").onclick=resumeGame;
+
+
+
+$("hintButton").onclick=()=>showHint(true);
+
+
+
+$("markerButton").onclick=()=>{
+
+  marker=!marker;
+
+  updateJournal();
+
+};
+
+
+
+$("explore").onclick=()=>{
+
+  // Return to a clear position beside the gathering.
+
+  player.pos.set(0,0,-15.55);
+
+  player.yaw=0;
+
+  player.pitch=-.10;
+
+  resumeGame();
+
+  toast("There’s always room for one more.",4);
+
+};
+
+
+
+document.querySelectorAll(".restart").forEach(b=>{
+
+  b.onclick=()=>location.reload();
+
+});
+
+
+
+renderer.domElement.addEventListener("click",()=>{
+
+  if(mode==="play"&&document.pointerLockElement!==renderer.domElement) {
+
+    resumeGame();
+
+  }
+
+});
+
+
+
+document.addEventListener("pointerlockchange",()=>{
+
+  if(!document.pointerLockElement&&mode==="play"&&started) {
+
+    setMode("pause");
+
+  }
+
+});
+
+
+
+document.addEventListener("mousemove",e=>{
+
+  if(mode!=="play") return;
+
+
+
+  if(document.pointerLockElement===renderer.domElement) {
+
+    player.yaw-=e.movementX*.0023;
+
+    player.pitch=clamp(player.pitch-e.movementY*.0023,-1.35,1.2);
+
+  }
+
+});
+
+
+
+// Drag-to-look fallback for browsers that deny pointer lock.
+
+let dragging=false;
+
+
+
+renderer.domElement.addEventListener("mousedown",()=>dragging=true);
+
+window.addEventListener("mouseup",()=>dragging=false);
+
+
+
+renderer.domElement.addEventListener("mousemove",e=>{
+
+  if(mode==="play"&&dragging&&!document.pointerLockElement) {
+
+    player.yaw-=e.movementX*.005;
+
+    player.pitch=clamp(player.pitch-e.movementY*.005,-1.35,1.2);
+
+  }
+
+});
+
+
+
+window.addEventListener("keydown",e=>{
+
+  if(e.repeat) return;
+
+
+
+  if(mode==="dialogue"&&["KeyE","Enter","Space","Escape"].includes(e.code)) {
+
+    e.preventDefault();
+
+    resumeGame();
+
+    return;
+
+  }
+
+
+
+  if(mode==="journal"&&["KeyJ","Escape"].includes(e.code)) {
+
+    $("closeJournal").click();
+
+    return;
+
+  }
+
+
+
+  if(mode==="pause"&&e.code==="Escape") {
+
+    resumeGame();
+
+    return;
+
+  }
+
+
+
+  if(mode!=="play") return;
+
+
+
+  keys[e.code]=true;
+
+
+
+  switch(e.code) {
+
+    case "KeyE":
+
+      if(closest) closest.action();
+
+      else toast("Move closer and look toward the object.",2);
+
+      break;
+
+
+
+    case "KeyJ":
+
+      openJournal();
+
+      break;
+
+
+
+    case "KeyH":
+
+      showHint();
+
+      break;
+
+
+
+    case "KeyM":
+
+      marker=!marker;
+
+      toast("Direction marker "+(marker?"on":"off"),2.5);
+
+      break;
+
+
+
+    case "Escape":
+
+      setMode("pause");
+
+      break;
+
+  }
+
+});
+
+
+
+window.addEventListener("keyup",e=>keys[e.code]=false);
+
+
+
+window.addEventListener("blur",()=>{
+
+  if(mode==="play") setMode("pause");
+
+});
+
+
+
+// ----------------------------------------------------------
+
+// 15. WORLD ANIMATION AND THE EVENING GATHERING
+
+// ----------------------------------------------------------
+
+
+
+let endingTimer=0;
+
+let endingStarted=false;
+
+let overheardTimer=16;
+
+
+
+function beginEnding() {
+
+  finished=true;
+
+  endingStarted=true;
+
+  endingTimer=0;
+
+  marker=false;
+
+
+
+  // Place the recovered bundle on the gathering table.
+
+  const finalBundle=group(scene,-.31,.70,-17.88);
+
+
+
+  box(finalBundle,0,.07,0,.49,.16,.37,0x527b90);
+
+  box(finalBundle,0,.16,0,.13,.025,.40,0x86a6b5);
+
+  box(finalBundle,0,.17,0,.51,.025,.085,0x86a6b5);
+
+
+
+  // A brief time cut brings everyone into the alley.
+
+  const seats=[
+
+    [-1.41,-17.1],[-1.48,-18.14],
+
+    [1.40,-17.28],[1.45,-18.21],
+
+    [-.72,-18.86],[.67,-18.86],
+
+    [-1.95,-16.04],[1.97,-16.04],
+
+    [0,-18.95],[1.80,-19.10]
+
+  ];
+
+
+
+  actors.forEach((a,i)=>{
+
+    const [x,z]=seats[i%seats.length];
+
+
+
+    a.root.position.set(x,0,z);
+
+    a.baseRot=Math.atan2(-x,-17.68-z);
+
+    a.root.rotation.y=a.baseRot;
+
+    a.patrol=false;
+
+    a.walking=false;
+
+  });
+
+
+
+  setMode("cinematic");
+
+
+
+  $("hud").classList.remove("hidden");
+
+  $("cross").classList.add("hidden");
+
+  $("prompt").classList.add("hidden");
+
+  $("controls").classList.add("hidden");
+
+  $("location").classList.add("hidden");
+
+
+
+  toast("“She’s coming! Everybody act normal!”",3.2);
+
+  sound.bell();
+
+}
+
+
+
+function cinematic(dt) {
+
+  endingTimer+=dt;
+
+
+
+  const t=clamp(endingTimer/10,0,1);
+
+
+
+  camera.position.set(
+
+    Math.sin(t*2.1)*.85,
+
+    1.61+.16*t,
+
+    -13.42-1.62*t
+
+  );
+
+
+
+  camera.lookAt(0,1.03,-17.75);
+
+
+
+  dusk=lerp(dusk,1,dt*.9);
+
+
+
+  if(endingTimer>3.5&&endingTimer<3.5+dt) {
+
+    toast("“Happy birthday, Mrs. Han!”",3.5);
+
+    [262,330,392,523].forEach((n,i)=>{
+
+      sound.tone(n,.72,.12,"sine",i*.13);
+
+    });
+
+  }
+
+
+
+  if(endingTimer>7.1&&endingTimer<7.1+dt) {
+
+    toast("“All this trouble… just for me?”",3.7);
+
+  }
+
+
+
+  if(endingTimer>11.8) {
+
+    endingStarted=false;
+
+
+
+    $("cross").classList.remove("hidden");
+
+    $("controls").classList.remove("hidden");
+
+    $("location").classList.remove("hidden");
+
+
+
+    $("endingStats").textContent=
+
+      "5 of 5 clues · "+conversations.size+
+
+      " neighbors spoken to · "+observations.size+
+
+      " little details noticed";
+
+
+
+    setMode("ending");
+
+  }
+
+}
+
+
+
+function updateActors(t,dt) {
+
+  for(const a of actors) {
+
+    const wave=t*1.55+a.phase;
+
+
+
+    a.body.position.y=Math.sin(wave)*.006;
+
+    a.head.rotation.x=Math.sin(wave*.7)*.035;
+
+    a.head.rotation.y=Math.sin(wave*.54)*.09;
+
+
+
+    a.walking=false;
+
+
+
+    if(a.patrol&&!finished) {
+
+      const p=t*.22;
+
+      const movement=Math.sin(p);
+
+
+
+      a.root.position.z=-1.1+movement*4.28;
+
+      a.root.position.x=-.86+.16*Math.sin(p*2);
+
+      a.walking=Math.abs(Math.cos(p))>.12;
+
+      a.root.rotation.y=Math.cos(p)>0?0:PI;
+
+    }
+
+
+
+    if(a.walking) {
+
+      const step=Math.sin(t*5.7);
+
+
+
+      a.legL.rotation.x=step*.39;
+
+      a.legR.rotation.x=-step*.39;
+
+      a.armL.rotation.x=-step*.25;
+
+      a.armR.rotation.x=step*.15;
+
+    } else {
+
+      a.legL.rotation.x=0;
+
+      a.legR.rotation.x=0;
+
+
+
+      if(a.d.name==="Mrs. Oh") {
+
+        a.armR.rotation.x=-.77+Math.sin(t*4)*.12;
+
+      } else if(a.d.name==="Min-gyu") {
+
+        a.armR.rotation.x=-.62+Math.sin(t*1.7)*.18;
+
+      } else {
+
+        a.armL.rotation.x=Math.sin(wave)*.05;
+
+        a.armR.rotation.x=-Math.sin(wave)*.05;
+
+      }
+
+
+
+      if(finished) {
+
+        a.armR.rotation.x=-.23+Math.sin(wave)*.16;
+
+      }
+
+
+
+      const dx=camera.position.x-a.root.position.x;
+
+      const dz=camera.position.z-a.root.position.z;
+
+      const dist=Math.hypot(dx,dz);
+
+
+
+      let target=a.baseRot;
+
+
+
+      if(dist<2.8&&!finished) {
+
+        target=Math.atan2(dx,dz);
+
+      }
+
+
+
+      const diff=Math.atan2(
+
+        Math.sin(target-a.root.rotation.y),
+
+        Math.cos(target-a.root.rotation.y)
+
+      );
+
+
+
+      a.root.rotation.y+=diff*Math.min(1,dt*2.1);
+
+    }
+
+  }
+
+}
+
+
+
+const afternoonSky=new THREE.Color(0xc1ced1);
+
+const eveningSky=new THREE.Color(0x626e82);
+
+const afternoonSun=new THREE.Color(0xffd7a0);
+
+const eveningSun=new THREE.Color(0xf4a16c);
+
+
+
+function updateLighting(dt) {
+
+  if(!finished) {
+
+    const goal=Math.min(.84,gameTime/620+stage*.087);
+
+    dusk=lerp(dusk,goal,Math.min(1,dt*.16));
+
+  } else {
+
+    dusk=lerp(dusk,1,Math.min(1,dt*.36));
+
+  }
+
+
+
+  scene.background.copy(afternoonSky).lerp(eveningSky,dusk);
+
+  scene.fog.color.copy(scene.background);
+
+
+
+  sun.color.copy(afternoonSun).lerp(eveningSun,dusk);
+
+  sun.intensity=lerp(2.38,.42,dusk);
+
+  sun.position.set(-14,19-dusk*12,10+dusk*5);
+
+
+
+  hemi.intensity=lerp(1.78,.75,dusk);
+
+
+
+  for(const light of lights) {
+
+    light.intensity=lerp(4.0,9.6,dusk);
+
+  }
+
+
+
+  eveningLamp.intensity=lerp(.08,10,dusk);
+
+}
+
+
+
+function updateAtmosphere(dt) {
+
+  for(const rotor of animatedFans) {
+
+    rotor.rotation.z+=dt*4.1;
+
+  }
+
+
+
+  if(mode!=="play") return;
+
+
+
+  overheardTimer-=dt;
+
+
+
+  if(overheardTimer<=0&&!finished) {
+
+    overheardTimer=17+Math.random()*22;
+
+
+
+    const lines=currentHome
+
+      ? [
+
+        "“Who left their socks in the doorway?”",
+
+        "“Take a bowl next door while you’re going.”",
+
+        "“Don’t forget your homework!”",
+
+        "A radio announcer’s voice drifts through the wall."
+
+      ]
+
+      : [
+
+        "“Come home before the soup gets cold!”",
+
+        "“Has anybody seen my other slipper?”",
+
+        "“Leave the bowl. I’ll wash it tomorrow.”",
+
+        "Somewhere beyond the rooftops, a dog answers another dog."
+
+      ];
+
+
+
+    toast(lines[Math.floor(Math.random()*lines.length)],4);
+
+  }
+
+
+
+  sound.update(gameTime,currentHome);
+
+}
+
+
+
+function updateHUD(dt) {
+
+  const district=currentHome?currentHome.name:"Ssangmun-dong alley";
+
+
+
+  const hour=16+Math.floor((44+dusk*92)/60);
+
+  const minute=Math.floor((44+dusk*92)%60);
+
+
+
+  $("location").innerHTML=
+
+    district+"<small>1988. 10. 16 · "+
+
+    String(hour).padStart(2,"0")+":"+
+
+    String(minute).padStart(2,"0")+
+
+    " · "+Math.min(stage,5)+"/5</small>";
+
+
+
+  updateMarker();
+
+
+
+  if(toastTimer>0) {
+
+    toastTimer-=dt;
+
+    if(toastTimer<=0) $("toast").style.opacity=0;
+
+  }
+
+}
+
+
+
+// ----------------------------------------------------------
+
+// 16. PERFORMANCE: MERGE STATIC REPEATED PRIMITIVES
+
+// ----------------------------------------------------------
+
+
+
+// Group repeated static geometry/material combinations into instanced
+
+// meshes. Movable fans and collectible groups remain independent.
+
+
+
+function batchStaticMeshes() {
+
+  const excluded=new Set([noteModel,ledger,bundle,...animatedFans]);
+
+  const batches=new Map();
+
+  const eligible=[];
+
+
+
+  staticWorld.updateMatrixWorld(true);
+
+
+
+  function walk(node,skip=false) {
+
+    skip=skip||excluded.has(node);
+
+
+
+    if(node.isMesh&&!skip&&
+
+       node.material.isMeshStandardMaterial&&
+
+       !node.material.emissiveIntensity===false) {
+
+      // General eligibility is handled below.
+
+    }
+
+
+
+    if(node.isMesh&&!skip&&node.material.isMeshStandardMaterial) {
+
+      const key=node.geometry.uuid+"_"+node.material.uuid;
+
+
+
+      if(!batches.has(key)) batches.set(key,[]);
+
+      batches.get(key).push(node);
+
+    }
+
+
+
+    for(const child of node.children) walk(child,skip);
+
+  }
+
+
+
+  walk(staticWorld);
+
+
+
+  for(const list of batches.values()) {
+
+    if(list.length<5) continue;
+
+
+
+    const first=list[0];
+
+
+
+    const instance=new THREE.InstancedMesh(
+
+      first.geometry,first.material,list.length
+
+    );
+
+
+
+    for(let i=0;i<list.length;i++) {
+
+      instance.setMatrixAt(i,list[i].matrixWorld);
+
+      eligible.push(list[i]);
+
+    }
+
+
+
+    instance.instanceMatrix.needsUpdate=true;
+
+    instance.castShadow=true;
+
+    instance.receiveShadow=true;
+
+    instance.computeBoundingSphere();
+
+    scene.add(instance);
+
+  }
+
+
+
+  for(const mesh of eligible) mesh.parent.remove(mesh);
+
+}
+
+
+
+batchStaticMeshes();
+
+
+
+// ----------------------------------------------------------
+
+// 17. MAIN LOOP
+
+// ----------------------------------------------------------
+
+
+
+function render() {
+
+  requestAnimationFrame(render);
+
+
+
+  const dt=Math.min(clock.getDelta(),.045);
+
+  const t=clock.elapsedTime;
+
+
+
+  if(mode==="play") {
+
+    gameTime+=dt;
+
+    updatePlayer(dt);
+
+    chooseInteraction();
+
+    updateHUD(dt);
+
+  }
+
+
+
+  if(mode==="opening") {
+
+    // Establishing view down the shared alley.
+
+    camera.position.set(
+
+      .29+Math.sin(t*.13)*.17,
+
+      1.61+Math.sin(t*.23)*.016,
+
+      16.89
+
+    );
+
+
+
+    camera.lookAt(-.08,1.66,-2);
+
+  }
+
+
+
+  if(mode==="cinematic") {
+
+    cinematic(dt);
+
+
+
+    if(toastTimer>0) {
+
+      toastTimer-=dt;
+
+      if(toastTimer<=0) $("toast").style.opacity=0;
+
+    }
+
+  }
+
+
+
+  if(["opening","play","cinematic"].includes(mode)) {
+
+    updateActors(t,dt);
+
+    updateLighting(dt);
+
+    updateAtmosphere(dt);
+
+  }
+
+
+
+  renderer.render(scene,camera);
+
+}
+
+
+
+window.addEventListener("resize",()=>{
+
+  camera.aspect=innerWidth/innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(innerWidth,innerHeight);
+
+});
+
+
+
+render();
+
+</script>
+
+</body>
+
+</html>
